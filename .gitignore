@@ -18,6 +18,7 @@ __pycache__/
 *.wav
 *.flac
 *.mp3
+!/docs/audio/kong-yi-pai-gei-ni.mp3
 *.ogg
 *.eamusic
 *.svip3

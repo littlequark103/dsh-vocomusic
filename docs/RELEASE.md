@@ -1,7 +1,20 @@
-## VocoMusic 0.27.1 · Windows x64 测试版
+## VocoMusic 0.27.1 · Windows x64 测试版（打包修订 r2）
 
-- 初装下载 `VocoMusic-0.27.1-win-x64.zip` 和 `VocoMusic-Sounds-0.27.0.zip`。已有 0.27.0 完整音源包的用户只更新主包。GitHub 的 Source code 不含运行时和权重，不能直接安装。
-- 主包解压至新目录，在 DSH 添加其中的 `dsh-vocomusic`。音源包单独解压，在工作室「资源管理」中指向 `VocoMusic-Sounds`。详见附件 `Installation-zh-CN.md`，下载后请核对 `SHA256SUMS.txt`。
-- 修复受限环境下 A2 版本查询；ViperX 按层映射权重并支持低内存单路推理；校正原版 Salamander 随机区间；调整部分新轨初始推子；钢琴弱八度候选可单独复核。
-- 已在开发机完成解压联测。低内存调度使用模拟读数测试，仍需原机复测。请备份工程，勿覆盖旧版。
-- 绮萱 2.7.0 免费提供，[原始来源](https://github.com/yqzhishen/qixuan-diffsinger/releases/tag/v2.7.0)，须阅读随包条款。随附 [OpenVPI 社区声码器](https://openvpi.github.io/vocoders/) 为 CC BY-NC-SA 4.0 非商业组件。模型、声库与采样分别适用各自许可，见主包及音源包内的说明。
+**已安装 0.27.1 的用户无需重装。** r2 补入 GPLv3 全文和第三方许可索引，更新安装说明。插件功能、引擎和模型未变，工作室仍显示 0.27.1。
+
+### 下载与安装
+
+1. 主插件 `VocoMusic-0.27.1-r2-win-x64.zip`：备份工程，完整解压到新目录。在 DSH「插件 → 添加插件」选择 `dsh-vocomusic`。不要用 GitHub 自动生成的 Source code 安装。
+2. 可选音源包 `VocoMusic-Sounds-0.27.0.zip`：单独解压，在「音乐工作室 → 资源管理」选择 `VocoMusic-Sounds`。已有这版音源包无需重复下载。
+3. 详细步骤见 `Installation-zh-CN.md`，两个压缩包的校验值见 `SHA256SUMS.txt`。
+
+### 从 0.27.0 升级
+
+- 修复受限环境下的 A2 版本查询。ViperX 按层加载权重，低内存时可切换到单路推理。低内存调度使用模拟读数测试，仍需在实际低内存设备上复测。
+- 校正原版 Salamander 鼓组的随机区间，调整部分新轨的初始推子。钢琴转谱时可单独复核疑似八度音。
+
+### 许可与署名
+
+自有程序代码采用 GPL-3.0-only，使用插件创作的歌曲不会因此自动适用 GPL。工具致谢完全自愿，不能替代第三方署名要求。
+
+[绮萱 2.7.0](https://github.com/yqzhishen/qixuan-diffsinger/releases/tag/v2.7.0) 随包免费提供，使用前请阅读声库使用须知。公开发布绮萱歌声时，请注明「AI 合成歌声：绮萱（DiffSinger）」。[OpenVPI 社区声码器](https://openvpi.github.io/vocoders/) 权重为 CC BY-NC-SA 4.0 非商业组件。各项授权和再分发限制见主包内的 `THIRD_PARTY_NOTICES.md` 及各组件原始条款。

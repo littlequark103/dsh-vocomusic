@@ -1,38 +1,71 @@
 # VocoMusic
 
-DeepSeek Harness 的本地音乐工作室。用自然语言写谱、编曲和调整中文歌声，也可以在钢琴卷帘里手动改音符，再让 Agent 只修改指定片段。工程可保存、对照版本和继续编辑。
+VocoMusic 是 DeepSeek Harness（DSH）的本地音乐工作室插件。你可以用自然语言写谱、编曲和调整中文歌声，也可以在钢琴卷帘里手动编辑。你和 AI 改的是同一份多轨工程，改完可以试听、比较版本或回到原稿。
 
-**Windows x64 · 0.27.1 测试版**　[安装与升级](src/安装与许可.md) · [工作室手册](src/README.md) · [版本说明](docs/RELEASE.md) · [开发指南](DEVELOPMENT.md)
+## 试听
+
+[《空一拍给你》伴奏（MP3，3:45）](docs/audio/kong-yi-pai-gei-ni.mp3)
+
+这段伴奏由 GPT-6.3a 生成。全曲有七处所有乐器一起停一拍，第一次在开头约 3.3 秒。副歌回来时，留白也跟着回来。听到 1:30，八音盒又敲出了开头的节奏。
+
+鼓组：[The Salamander Drumkit](https://sfzinstruments.github.io/drums/salamander/) · Alexander Holm · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。[采样选用与处理说明](THIRD_PARTY_NOTICES.md)
 
 ## 安装
 
-请从 [Releases](https://github.com/littlequark103/dsh-vocomusic/releases) 获取 **主插件**，不要把 GitHub 自动生成的 Source code 或本仓库根目录作为 DSH 插件安装。尚未发布的草稿仅限有权限的维护者访问。
+适用于 Windows x64，需安装兼容的 DeepSeek Harness（`^0.3.0-rc.3`）和 [Visual C++ x64 运行库](https://learn.microsoft.com/zh-cn/cpp/windows/latest-supported-vc-redist)。
 
-1. **主包**：将 `VocoMusic-0.27.1-win-x64.zip` 解压到新目录。在 DSH「插件 → 添加插件」选择其中的 `dsh-vocomusic`，按提示重启。
-2. **真实乐器采样**：另解压 `VocoMusic-Sounds-0.27.0.zip`，在工作室「资源管理」选择 `VocoMusic-Sounds` 文件夹。已安装完整音源包的用户无需重复下载。
-3. **校验与许可**：[SHA-256 清单](docs/SHA256SUMS.txt) · [模型来源与使用条件](src/models/README.md)。绮萱声库免费提供，请阅读主包内使用须知；OpenVPI 社区声码器是独立的非商业组件。
+从 [Releases](https://github.com/littlequark103/dsh-vocomusic/releases) 下载发行附件。GitHub 自动生成的 **Source code 不能直接安装**。
 
-## 开始创作
+1. **安装主插件**（0.27.1，约 790 MiB）。把 `VocoMusic-0.27.1-r2-win-x64.zip` 完整解压到固定目录。在 DSH「插件 → 添加插件」中选择解压后的 `dsh-vocomusic` 文件夹，按提示重启。
+2. **按需添加乐器采样**。下载 `VocoMusic-Sounds-0.27.0.zip`（约 1.16 GiB），单独解压，在「音乐工作室 → 资源管理」中选择 `VocoMusic-Sounds` 文件夹。已有这版音源包就不用再下载。[音源来源与许可](THIRD_PARTY_NOTICES.md)
+3. **开启音乐制作**。在新对话或已有对话中选择本地工作区，点击「音乐制作」。看到「音乐已开启」后，就可以直接说你想写什么，或从左侧栏打开「音乐工作室」。
 
-在本地会话中开启「音乐制作」，试着输入：
+也可以指定自己的采样目录。这项功能还在测试中，配置时可以请 Agent 帮忙排查，遇到问题欢迎[提交 Issue](https://github.com/littlequark103/dsh-vocomusic/issues)。
 
-> 写一段 8 小节的钢琴和贝斯伴奏，让绮萱在第 3 小节进入。先导出一版试听，保留可编辑工程。
+[安装与升级说明](docs/Installation-zh-CN.md) · [文件校验值](docs/SHA256SUMS.txt) · [版本说明](docs/RELEASE.md)
 
-> 保留其他轨道，只把最后一个字缩短半拍，下一句不要提前。给我同一句修改前后的试听。
+## 使用示例
 
-| 想做什么 | 从这里开始 |
-| --- | --- |
-| 编曲、音符与演唱精修 | [Agent 工作台](src/studio.md) · [写谱 SDK](src/sdk/quick.md) |
-| 从音频提取人声、伴奏或钢琴候选 | [双轨分离](src/perception/separation.md) · [乐器扒谱](src/band/guide.md) |
-| 自动处理乐句、比较修订或交接工程 | [Music Runtime](src/runtime/guide.md) · [工程格式与边界](src/formats/README.md) |
+可以先让 AI 写一段伴奏：
 
-## 代码导航
+> 写一段 8 小节的吉他、贝斯和鼓，4/4 拍，128 BPM。第 4 小节最后一拍所有乐器停下来，第 5 小节一起回来。导出 WAV 试听，保留可编辑工程。
 
-| 目录 | 内容 |
-| --- | --- |
-| [src](src/) | 插件入口、乐谱工程、音频引擎、编辑器与知识库 |
-| [tests](tests/) | 宿主、各模块和历史兼容性测试 |
-| [scripts](scripts/) | 布局组装、客户端构建和发行校验 |
-| [docs](docs/) | 版本说明、校验清单 |
+听过之后，再试另一种处理：
 
-开发者可先运行 `python scripts/build.py`。无需下载模型即可检查客户端构建、宿主入口和基础测试。[完整构建与测试](DEVELOPMENT.md)
+> 保留原版，另做一版。空出来的那一拍只让贝斯接两个八分音符，吉他和鼓不动。把两版的第 3 到第 6 小节放在一起，先听原版。
+
+也可以把「音乐工作室」当作简易的数字音频工作站（DAW）。在钢琴卷帘里写好旋律并保存，Agent 就能在同一份工程上接着做：
+
+> 给我刚写的旋律配上和弦。保留旋律不动，另开一条钢琴轨，再告诉我为什么这样配。
+
+**给 Agent 补充知识。** 插件自带通用知识库。你可以把常用的编曲方法写成 Markdown，放进全局扩展知识库；如果某首歌有特殊的咬字、配器或混音要求，就放在当前工作区的 `VocoMusic/知识库` 里，方便 Agent 查阅。
+
+## 歌声与音频处理
+
+主包支持绮萱中文歌声合成、人声与伴奏分离，也能把单件乐器的录音转成乐谱。这些功能可在本地 CPU 上运行，无需另装 Python 或 PyTorch。
+
+**洛天依需在外部合成。** VocoMusic 不提供洛天依声库或合成服务。请自行通过官方渠道获取网易云音乐·X Studio，在遵守其用户协议及歌手授权条款的前提下打开导出的 SVIP3 工程并合成歌声。用官方客户端从工程零点导出 WAV 干声，保留开头的静音，再将你有权使用的干声导入 VocoMusic，关联到对应人声轨，继续混音。
+
+[工作室手册](src/README.md) · [歌声编辑](src/knowledge/voice.md) · [乐器扒谱](src/band/guide.md) · [工程导出](src/formats/README.md) · [开发指南](DEVELOPMENT.md)
+
+## 作者的话
+
+就目前而言，我觉得把整首歌都交给 AI，做出来的东西往往还是 AI slop，尤其是歌词。这也是我只放伴奏的原因。反复「抽卡」偶尔能抽到好结果，但我不太提倡这种写法。
+
+如果你脑子里已经有一段旋律，只是不太懂乐理，或者正想学一点，可以来这里试试。自己写几小节，让 Agent 配上和弦，再换一种配法听听差别。
+
+这个插件要改的地方还很多，欢迎[提 Issue](https://github.com/littlequark103/dsh-vocomusic/issues)！
+
+## 许可与署名
+
+VocoMusic 自有程序代码采用 [GPLv3](LICENSE)（GPL-3.0-only）。用插件创作的歌曲和工程不会仅因使用了插件就自动适用 GPLv3。请自行确认作品所用词曲、录音和其他素材的授权。声库、模型、采样和第三方引擎分别适用[各自的许可](THIRD_PARTY_NOTICES.md)。
+
+[绮萱 2.7.0](https://github.com/yqzhishen/qixuan-diffsinger/releases/tag/v2.7.0) 随主包免费提供，使用前请阅读包内的声库使用须知。公开发布绮萱歌声时，请在明显位置注明「AI 合成歌声：绮萱（DiffSinger）」。
+
+[OpenVPI 社区声码器](https://openvpi.github.io/vocoders/)权重为 CC BY-NC-SA 4.0 非商业组件，该许可本身不限制所合成音乐的商用。
+
+如果 VocoMusic 帮你完成了一首歌，欢迎在作品简介或制作名单中加上下面这行。**这份致谢完全自愿**，不替代三方声库和采样要求的署名。
+
+> 制作工具：VocoMusic · https://github.com/littlequark103/dsh-vocomusic
+
+Copyright © 2026 littlequark103 and contributors.

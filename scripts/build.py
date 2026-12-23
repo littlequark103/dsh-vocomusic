@@ -77,6 +77,16 @@ def add_resources(work, bundle):
                     shutil.copyfileobj(reader, writer, 1024 * 1024)
 
 
+def add_licenses(target):
+    # The installed plugin has no src/ wrapper. Checksums live outside the ZIP.
+    copy(local(ROOT, 'LICENSE'), target, 'LICENSE')
+    notices = local(ROOT, 'THIRD_PARTY_NOTICES.md').read_text('utf-8')
+    notices = notices.replace('](src/', '](').replace(
+        '[发行文件校验值](docs/SHA256SUMS.txt)', '校验值见同版发行附件 `SHA256SUMS.txt`。')
+    with local(target, 'THIRD_PARTY_NOTICES.md').open('x', encoding='utf-8', newline='\n') as f:
+        f.write(notices)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--node', default='node', help='Node 24 executable')
@@ -121,6 +131,7 @@ def main():
         if args.stage:
             target.parent.mkdir(parents=True, exist_ok=True)
             run(args.node, 'stage-release.mjs', str(target))
+            add_licenses(target)
 
 
 if __name__ == '__main__':

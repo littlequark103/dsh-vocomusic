@@ -11,7 +11,7 @@
 python scripts/build.py
 
 # 完整 Node 回归、SDK 与 Windows 音频引擎测试：需要同版原始主包
-$bundle = '..\VocoMusic-0.27.1-win-x64.zip'
+$bundle = '..\VocoMusic-0.27.1-r2-win-x64.zip'
 python scripts/build.py --bundle $bundle --full --engines
 
 # 构建可安装的主插件目录。目标必须尚不存在，避免覆盖旧工程或安装目录
@@ -39,4 +39,8 @@ python scripts/build.py --bundle $bundle --stage dist/dsh-vocomusic
 
 ## 授权范围
 
-本仓库尚未对自有代码指定公开开源许可证。第三方代码、模型、音源的许可各自独立。详见[模型与授权范围](src/models/README.md)、[运行时声明](src/a2/runtime/NOTICES.md)、[FFmpeg](src/render/ffmpeg-win64/NOTICE.txt)、[FluidSynth](src/sound/fluid-win64/NOTICES.txt)、[sfizz](src/sound/sfizz-win64/NOTICES.txt) 及对应发行附件中的原版条款与配套源码。公开再分发前需完成权重、声库及音源的许可复核。
+自有程序代码采用 [GNU GPL 第 3 版](LICENSE)（`GPL-3.0-only`）。作品中的工具致谢自愿，不是附加条款。第三方材料请查阅[采样、模型和引擎许可索引](THIRD_PARTY_NOTICES.md)。
+
+从打包修订 r2 起，`--stage` 在白名单校验后另附 `LICENSE` 和 `THIRD_PARTY_NOTICES.md`，并将索引中的源码路径改为安装目录内的路径。运行代码和插件版本仍为 0.27.1。
+
+重新分发时请保留适用的版权、修改和许可声明。发布安装包前核对其随附的 GPL 全文、第三方原始条款及对应源码的提供方式；只复制本仓库的许可摘要不能替代这些义务。尤其要复核 ViperX 权重的原始授权依据。
