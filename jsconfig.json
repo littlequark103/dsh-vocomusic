@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "noEmit": true,
+    "rootDirs": ["src/core", "src/agent", "src/production", "src/resources", "src", "tests/host", "tests/regression", "tests", "scripts"]
+  },
+  "include": ["src/**/*.js", "src/**/*.mjs", "tests/**/*.js", "tests/**/*.mjs", "scripts/*.mjs"],
+  "exclude": ["dist", "node_modules"]
+}

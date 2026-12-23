@@ -1,30 +1,9 @@
 {
-  "name":"dsh-vocomusic", "version":"0.27.1", "private":true,"type":"module",
-  "description":"VocoMusic 音乐工作室 · 内置绮萱、双轨分离与单音频扒谱，支持乐器音源包及可选六轨扩展",
-  "engines":{"dsh":"^0.3.0-rc.3"},
-  "exports":{".":"./index.js","./client":"./client.js","./locale/*.json":"./locale/*.json","./icon":"./icon.svg"},
-  "files":[
-    "models","安装与许可.md",
-    "runtime/language.js","runtime/run.js","runtime/signal.js","runtime/guide.md","band/host.js","band/worker.py","band/environment.js","band/requirements-cpu.txt","band/环境.md","band/engine.py","band/analysis.py","band/guide.md","shell/band.js",
-    "source-policy.js","source-assignment.js","shell/assignment.js",
-    "inspect.js","inspect-audio.js","measure.js","branches.js","layers.js","studio.md","perception/cuda_projection.py","formats/capabilities.js",
-    "assets.js","expression.js","changes.js","formats/verify.js","tool-args.js","shell/cover.js",
-    "perception/host.js","perception/pipeline.js","perception/worker.py","perception/separation.py","perception/melody.py","perception/visual.py","perception/separation.md","perception/melody.md",
-    "knowledge/cover.md","knowledge/transcription.md","knowledge/audio-analysis.md","knowledge/separation.md","knowledge/alignment.md","knowledge/xstudio.md","knowledge/vocal-tuning.md","knowledge/pronunciation.md","knowledge/visualization.md","knowledge/diagnostics.md","knowledge/verification.md","knowledge/workflow.md",
-    "cordis.patch.yml","locale/en.json","locale/zh.json","icon.svg","README.md","prepare.md","build.mjs",
-    "environment.js","shell/environment.js","shell/resources.js","resources.js","bundles.js",
-    "a2/banks.js","a2/banks.md","a2/runtime",
-    "render/ffmpeg-win64","sound/fluid-win64",
-    "a2/host.js","a2/core.py","a2/resources.py","a2/inference.py","a2/qixuan.py","a2/requirements.txt","a2/README.md",
-    "base.js","bridge.js","client.js","data-paths.js","delivery.js","external.js","index.js","library.js","local-install.js","manual.js","preflight.js","prepare.js","production.js","release.js","score.js","sync.js","workspace.js",
-    "formats/codec.js","formats/index.js","formats/musicxml.js","formats/package.json","formats/research.js","formats/score.js","formats/README.md",
-    "knowledge/guidance.js","knowledge/index.js","knowledge/review.js","knowledge/arrangement.md","knowledge/delivery.md","knowledge/harmony.md","knowledge/instruments.md","knowledge/lyrics.md","knowledge/mix.md","knowledge/motif.md","knowledge/produce.md","knowledge/production.md","knowledge/prosody.md","knowledge/review.md","knowledge/speech.md","knowledge/vocal.md","knowledge/voice.md",
-    "render/analysis.js","render/analysis-rules.js","render/audio.js","render/index.js","render/instruments.js","render/performance.js","render/rig-config.js","render/rig.js","render/voice_editor.py","render/analysis.md","render/README.md",
-    "editor/editor.js","editor/lyrics.js","editor/phonemes.js","editor/voice-data.js",
-    "shell/add-track.js","shell/desk.js","shell/home.js","shell/live.js","shell/mixer.js","shell/nav.js","shell/state.js","shell/studio.js","shell/targets.js","shell/track-menu.js","shell/track-policy.js",
-    "sdk/eac_music.py","sdk/submit.py","sdk/submit.js","sdk/quick.md","sdk/submit.md","sdk/README.md",
-    "sound/sfizz.js","sound/audit.js","sound/audit-io.js","sound/audit-measure.js","sound/audit-sf2.js","sound/audit-sfz.js","sound/build-reference.mjs","sound/catalog.js","sound/families.js","sound/sf2.js","sound/sfz.js",
-    "sound/sfizz-win64/sfizz.dll","sound/sfizz-win64/voco-sfizz.exe","sound/sfizz-win64/host.c","sound/sfizz-win64/host.rc","sound/sfizz-win64/host.manifest","sound/sfizz-win64/NOTICES.txt"
-  ],
-  "dsh":{"bundle":{"patch":"./cordis.patch.yml"},"client":{"platform":"web","immediately":true,"inject":["@deepseek-ai/dsh-client-ui-conversation","@deepseek-ai/dsh-client-ui-workspace","@deepseek-ai/dsh-client-connection"]}}
+  "name": "vocomusic-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "python scripts/build.py",
+    "build": "python scripts/build.py --stage dist/dsh-vocomusic"
+  }
 }
