@@ -16,7 +16,7 @@ VocoMusic 是 DeepSeek Harness（DSH）的本地音乐工作室插件。你可�
 
 从 [Releases](https://github.com/littlequark103/dsh-vocomusic/releases) 下载发行附件。GitHub 自动生成的 **Source code 不能直接安装**。
 
-1. **安装主插件**（0.27.1，约 790 MiB）。把 `VocoMusic-0.27.1-r2-win-x64.zip` 完整解压到固定目录。在 DSH「插件 → 添加插件」中选择解压后的 `dsh-vocomusic` 文件夹，按提示重启。
+1. **安装主插件**（0.27.1，约 790 MiB）。把 `VocoMusic-0.27.2-win-x64.zip` 完整解压到固定目录。在 DSH「插件 → 添加插件」中选择解压后的 `dsh-vocomusic` 文件夹，按提示重启。
 2. **按需添加乐器采样**。下载 `VocoMusic-Sounds-0.27.0.zip`（约 1.16 GiB），单独解压，在「音乐工作室 → 资源管理」中选择 `VocoMusic-Sounds` 文件夹。已有这版音源包就不用再下载。[音源来源与许可](THIRD_PARTY_NOTICES.md)
 3. **开启音乐制作**。在新对话或已有对话中选择本地工作区，点击「音乐制作」。看到「音乐已开启」后，就可以直接说你想写什么，或从左侧栏打开「音乐工作室」。
 
