@@ -216,7 +216,7 @@ function fader(t,clock,end) {
   return {left:gain*Math.cos(Math.max(0,pan)*Math.PI/2),right:gain*Math.cos(Math.max(0,-pan)*Math.PI/2),
     level:points.length?ramp(points,0):null};
 }
-async function mix(p,rows,ctx) {
+async function mix(p,rows,ctx,measureOnly=false) {
   const {o,tmp,from,to,signal,progress}=ctx;
   const meter=o.analysis===true?createAnalysis(p,rows,ctx):null;
   const master=db(number(p.master??0,-60,12)), path=join(tmp,'mix.raw');
@@ -224,7 +224,7 @@ async function mix(p,rows,ctx) {
   const handles=[];
   async function open(file,flags){const handle=await fs.open(file,flags);handles.push(handle);return handle}
   try {
-    const out=await open(path,'wx');
+    const out=measureOnly?null:await open(path,'wx');
     for(const [i,row] of rows.entries()){
       row.in=await open(row.file,'r');row.peak=0;
       if(o.stems){row.stem=join(tmp,`${i}.raw`);row.out=await open(row.stem,'wx')}
@@ -247,13 +247,21 @@ async function mix(p,rows,ctx) {
       for(let j=0;j<sum.length;j++){sum[j]*=master;busPeak=Math.max(busPeak,Math.abs(sum[j]))}
       if(!Number.isFinite(busPeak))throw Error('音频样本异常');
       meter?.master(sum,start);
-      await out.writeFile(sum);
+      if(out)await out.writeFile(sum);
       if((start-from)%(BLOCK*12)===0)progress(.60+.19*(start+n-from)/(to-from),'混音与自动化');
     }
     peak=Math.max(busPeak,...rows.map(r=>r.peak));
   } finally {await Promise.all(handles.map(h=>h.close()))}
   const gain=peak>.88 ? .88/peak : 1;
   return {path,busPeak,gain,diagnostics:meter?.finish(gain)};
+}
+
+// Session monitor: same stereo balance, automation, master and peak guard as
+// the export, without writing a second mix or encoding a temporary WAV.
+export async function monitorGain(p,tracks,signal){
+  const end=p.beats*p.bars*480,clock=clockFor(p,end);
+  const rows=tracks.map(({track,file})=>({track:track.id,file,...fader(track,clock,end)}));
+  return (await mix(p,rows,{o:{},tmp:'',from:0,to:clock(end),signal,progress:()=>{}},true)).gain;
 }
 
 export async function render(p,o={}) {
@@ -290,6 +298,11 @@ export async function render(p,o={}) {
       const controls=fader(t,clock,end),row=await renderTrack(p,t,ctx);
       rows.push({...row,...controls,track:t.id,name:t.name});
       if(t.kind==='vocal' && t.notes?.length && row.id==='builtin')notices.push({track:t.id,engine:'guide',notice:'旋律导音，不是歌声合成'});
+    }
+    // Internal callback only, while the job-local A2 file is still alive.
+    if(typeof o.monitorTrack==='function'){
+      if(rows.length!==1)throw Error('监听必须指定单轨');
+      return await o.monitorTrack(rows[0],total);
     }
     const bus=await mix(p,rows,ctx);
     o.onMonitorFiles?.(rows.map(row=>row.file));

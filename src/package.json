@@ -1,5 +1,5 @@
 {
-  "name":"dsh-vocomusic", "version":"0.27.1", "private":true,"type":"module",
+  "name":"dsh-vocomusic", "version":"0.27.2", "private":true,"type":"module",
   "description":"VocoMusic 音乐工作室 · 内置绮萱、双轨分离与单音频扒谱，支持乐器音源包及可选六轨扩展",
   "engines":{"dsh":"^0.3.0-rc.3"},
   "exports":{".":"./index.js","./client":"./client.js","./locale/*.json":"./locale/*.json","./icon":"./icon.svg"},

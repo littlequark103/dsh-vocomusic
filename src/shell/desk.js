@@ -27,7 +27,12 @@ const musicDialogCSS=`
 .mw .mwMixPan{width:min(100%,136px);margin:8px auto 6px;color:var(--sub);font-size:11px}
 .mw .mwMixPan>div{display:flex;justify-content:space-between}.mw .mwMixPan span{color:var(--fg)}
 .mw .mwMixPan input[type=range]{display:block;cursor:ew-resize;width:100%;height:20px;margin:0}
-.mw .mwMixFader{position:relative;width:87px;height:clamp(166px,26vh,266px);margin:0 auto;user-select:none}
+.mw .mwMixFader{position:relative;width:96px;height:clamp(166px,26vh,266px);margin:0 auto;user-select:none}
+.mw .mwMixMeters{position:absolute;inset:8px 0 8px auto;width:14px;display:flex;gap:2px;cursor:help;--green:var(--dsw-alias-state-success-primary);--amber:var(--dsw-alias-state-warn-primary);--red:var(--dsw-alias-state-error-primary)}
+.mw .mwMixMeter{position:relative;flex:1;overflow:hidden;border-radius:2px;background:color-mix(in srgb,var(--fg) 10%,var(--bg));box-shadow:inset 0 0 0 1px var(--b)}
+.mw .mwMixMeter:before{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--green) 0% 58.33%,var(--amber) 70%,var(--red) 80.56% 100%);clip-path:inset(var(--cut,100%) 0 0 0)}
+.mw .mwMixMeter:after{content:'';position:absolute;left:0;right:0;bottom:var(--peak,-4px);height:2px;background:var(--mark,var(--fg))}
+.mw .mwMixMeters[data-over=true]{box-shadow:0 -3px 0 var(--red)}
 .mw .mwMixScale{position:absolute;inset:8px 0;pointer-events:none}
 .mw .mwMixScale:before{content:'';position:absolute;inset:-2px auto -2px 56px;width:5px;border-radius:4px;background:color-mix(in srgb,var(--fg) 32%,var(--bg));box-shadow:inset 0 1px 3px #0004}
 .mw .mwMixScale span{position:absolute;left:0;display:flex;align-items:center;justify-content:flex-end;gap:5px;width:37px;transform:translateY(50%);font:10px/1 ui-monospace,Consolas,monospace;color:var(--sub)}
@@ -35,7 +40,7 @@ const musicDialogCSS=`
 .mw .mwMixScale [data-db='0']{font-weight:800;color:var(--fg)}.mw .mwMixScale [data-db='0']:after{width:14px;height:2px;opacity:1}
 .mw .mwMixKnob{position:absolute;left:43px;width:31px;height:16px;transform:translateY(50%);background:linear-gradient(#48505b,#242931 48%,#161a21 52%,#444d57);border:1px solid #141b23;border-radius:4px;box-shadow:0 1px 3px #0005,inset 0 1px #ffffff44}
 .mw .mwMixKnob:after{content:'';position:absolute;inset:6px 1px;border-radius:2px;background:var(--track)}
-.mw .mwMixFader input[type=range]{position:absolute;inset:0 8px 0 auto;writing-mode:vertical-lr;direction:rtl;appearance:none;opacity:0;cursor:ns-resize;margin:0;padding:0;border:none;width:42px;min-width:0;height:100%;touch-action:none}
+.mw .mwMixFader input[type=range]{position:absolute;inset:0 auto 0 37px;writing-mode:vertical-lr;direction:rtl;appearance:none;opacity:0;cursor:ns-resize;margin:0;padding:0;border:none;width:42px;min-width:0;height:100%;touch-action:none}
 .mw .mwMixFader input::-webkit-slider-thumb{appearance:none;width:31px;height:16px}
 .mw .mwMixFader input::-moz-range-thumb{width:31px;height:16px;border:none}
 .mw .mwMixFader:focus-within .mwMixKnob{outline:2px solid var(--brand);outline-offset:2px}

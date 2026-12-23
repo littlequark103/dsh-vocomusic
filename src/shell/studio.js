@@ -219,13 +219,13 @@ function MusicStudioView({sid,mode,back,send,openFull,openRight,home,sessionPick
   const tick=Math.floor(head||0),beat=Math.floor(tick/480),stamp=formatter(position)+'.'+String(Math.floor(position*100)%100).padStart(2,'0')
   const controls=p&&h('div',{className:'mwstrip'},
     h('select',{className:'mwfield mwtransportTitle','aria-label':t('播放来源','Playback source'),value:fileMode?preview.path:'',onChange:e=>chooseSource(e.target.value)},
-      h('option',{value:''},s.guideOnly?t('跟随编辑 · 导音','Live · guide'):t('跟随编辑 · 歌声','Live · singing')),...audios.map(a=>h('option',{key:a.path,value:a.path},(a.autoPreview?t('后台','Auto'):a.format.toUpperCase())+' · '+describe(a)))),
+      h('option',{value:''},s.guideOnly?t('跟随编辑 · 真音源＋导音','Live · instruments + guide'):t('跟随编辑 · 真音源＋歌声','Live · instruments + singing')),...audios.map(a=>h('option',{key:a.path,value:a.path},(a.autoPreview?t('后台','Auto'):a.format.toUpperCase())+' · '+describe(a)))),
     btn('⏮',()=>seek(0),false,pending,t('回到开头','Rewind')),
     btn(pending?t('读取中','Loading'):playing?'Ⅱ':'▶',go,true,pending,playing?t('暂停','Pause'):t('播放','Play')),
     h('button',{type:'button',className:'mwbt mwstop','data-sounding':playing||pending,onClick:()=>c.stop(),title:t('停止全部声音并回零 · Esc','Stop all and rewind · Esc'),'aria-label':t('全部停止','Stop all')},'■ ',t('停止','Stop')),
     h('output',{className:'mwclock'},stamp,full&&head!=null&&h('span',null,`${1+Math.floor(beat/p.beats)}.${beat%p.beats+1}.${String(tick%480).padStart(3,'0')}`)),
     h('input',{'aria-label':t('播放位置','Position'),type:'range',min:0,max:duration,value:position,step:.005,disabled:pending||!duration,onChange:e=>seek(+e.target.value)}),sub('/ '+formatter(duration)),
-    fileMode?btn('↻',()=>c.setLoop(!s.loop),!!s.loop,false,t('循环文件','Loop file')):full&&h('label',{className:'mwrow'},h('input',{type:'checkbox',checked:live.enabled,onChange:live.toggle,disabled:live.playing}),t('点音','Audition')),
+    fileMode?btn('↻',()=>c.setLoop(!s.loop),!!s.loop,false,t('循环文件','Loop file')):full&&h('label',{className:'mwrow',title:t('已保存音符试听该轨片段；裸键和未落谱的新音只提示音高。','Saved notes play a track excerpt. Keys and new notes give a pitch reference.')},h('input',{type:'checkbox',checked:live.enabled,onChange:live.toggle,disabled:live.playing||pending}),t('点音','Audition')),
     chat&&btn(t('音轨','Tracks'),openRight))
   const trialJob=s.job?.parentId&&s.job.parentId===p?.id?s.job:null,visibleJob=trialJob||job
   const progress=row(!job&&(working||trialJob)&&sub(`${trialJob?t('试验','Experiment'):t('其他工程','Other project')} · ${s.job.title} · v${s.job.revision}`),
@@ -279,6 +279,7 @@ function MusicStudioView({sid,mode,back,send,openFull,openRight,home,sessionPick
       number(t('过载 0–1','Drive 0–1'),'drive',0,1,.01),number(t('输出 dB','Output dB'),'outputDb',-60,12,.1),
       sub(t('门限、前后均衡及自用 WAV 脉冲响应可在对话中指定。','Set gate, pre/post EQ and custom WAV IR in chat.'))))
   }
+  const meterSource=live.playing&&!fileMode?live.meterSource:null
   function mixer(tk){const update=(key,value)=>edit(tk.name+' · '+key,q=>{q.tracks.find(i=>i.id===tk.id)[key]=value});const locked=tk.locked
     const details=h(React.Fragment,null,
     tk.kind==='vocal'&&(tk.pendingSinger||tk.externalVocal)?btn(bindingLabel(tk),()=>{linkOptions(tk);setTab('import')},false,locked):!locked&&tk.kind==='vocal'?select(t('本地声库','Local voice'),tk.voice,[['qixuan-2.7.0','绮萱'],['beike-0.6.0','贝壳']],v=>update('voice',v)):!locked&&tk.kind!=='audio'?h(TrackSources,{tk,c,assign:flow.run,version:s.configRevision}):sub(`${tk.notes.length} ${t('音符','notes')} · ${tk.clips.length} ${t('片段','clips')}`),
@@ -291,11 +292,13 @@ function MusicStudioView({sid,mode,back,send,openFull,openRight,home,sessionPick
       select(t('触键','Attack'),tk.performance?.attack||'normal',[['normal',t('正常','Normal')],['soft',t('轻柔','Soft')],['firm',t('坚实','Firm')]],attack=>update('performance',{...tk.performance,attack})),
       select(t('力度变化','Dynamics'),tk.performance?.dynamics||'natural',[['natural',t('自然','Natural')],['even',t('均匀','Even')],['wide',t('宽广','Wide')]],dynamics=>update('performance',{...tk.performance,dynamics})),
       sub(t('只影响渲染，不改原谱。触键与动态映射到力度；微调需音源支持。','Render only. Expression maps to velocity; tuning requires a compatible source.')))))
-    return h(MusicMixerStrip,{key:tk.id,tk,numbered:numbered(tk),update,details,t,onTrackMenu})
+    return h(MusicMixerStrip,{key:tk.id,tk,numbered:numbered(tk),update,details,t,onTrackMenu,meterSource})
   }
-  const mixerBank=()=>h('div',{className:'mwMixerGrid',tabIndex:0,role:'region','aria-label':t('混音通道 · 可横向滚动','Mixer channels · scroll horizontally')},...p.tracks.map(mixer),
-    h(MusicMixerStrip,{key:'master:'+p.id,tk:{kind:'master',gain:p.master,pan:0,color:'var(--brand)'},numbered:t('总线','Master'),t,
-      update:(_,value)=>edit(t('调整总线增益','Master gain'),q=>{q.master=value})}))
+  const mixerBank=()=>h(React.Fragment,null,
+    sub(fileMode?t('固定录音不显示分轨电平。切回「跟随编辑」可监听推子、静音和独奏。','Fixed recordings have no track meters. Choose Live to hear fader, mute and solo changes.'):t('L / R · 柱条为平均电平（RMS），横线为峰值，红灯表示达到 0 dBFS。','L / R · RMS bars, peak hold lines. Red indicator at 0 dBFS.')),
+    h('div',{className:'mwMixerGrid',tabIndex:0,role:'region','aria-label':t('混音通道 · 可横向滚动','Mixer channels · scroll horizontally')},...p.tracks.map(mixer),
+    h(MusicMixerStrip,{key:'master:'+p.id,tk:{kind:'master',gain:p.master,pan:0,color:'var(--brand)'},numbered:t('总线','Master'),t,meterSource,
+      update:(_,value)=>edit(t('调整总线增益','Master gain'),q=>{q.master=value})})))
   const measured=job?.levels&&audios.find(x=>x.path===(job.result?.path??job.path))
   const partial=!working&&job&&['partial','failed','conflict'].includes(job.status)&&div('mwerr',
     [job.label||job.status,job.files?.length?t(`已写 ${job.files.length} 个文件`,`Saved ${job.files.length} files`):'',
@@ -328,7 +331,7 @@ function MusicStudioView({sid,mode,back,send,openFull,openRight,home,sessionPick
   const titles={project:t('工程','Projects'),import:t('导入','Import'),cover:t('翻唱与音乐感知','Cover & analysis'),band:t('乐器扒谱','Transcribe instruments'),versions:t('历史版本','Versions'),listen:t('试听与文件','Audio & files'),add:t('添加轨道','Add track'),tracks:t('混音台','Mixer'),export:t('导出','Export'),finish:t('写出文件','Write files'),render:t('渲染','Render')}
   const cover=tab==='cover'&&h(MusicCover,{c,s,p,t,busy,setBusy,working,draft:coverDraft,update:updateCover,close})
   const band=tab==='band'&&(p?h(MusicBand,{key:p.id,c,s,p,t,busy,setBusy,working,close}):div('mwcol',sub(t('先打开或创建工程，再选择伴奏或音频。转谱只生成候选，导入时追加新轨。','Open or create a project first. Transcription produces candidates, not automatic edits.')),actTab('project',t('打开或新建工程','Open or create a project'))))
-  const tabBody={project:library,import:importer,cover,band,export:exporter,versions,finish:writeFiles,add,render:renderPanel,listen:tab==='listen'&&div('mwcol',ab,outputsList(),measurement),tracks:tab==='tracks'&&p&&div('mwcol',fileMode&&sub(t('当前为固定录音。切回「跟随编辑」可即时听到 M/S 和推子变化。','Choose Live score to hear fader and M/S changes.')),mixerBank())}[tab]
+  const tabBody={project:library,import:importer,cover,band,export:exporter,versions,finish:writeFiles,add,render:renderPanel,listen:tab==='listen'&&div('mwcol',ab,outputsList(),measurement),tracks:tab==='tracks'&&p&&div('mwcol',mixerBank())}[tab]
   const modal=tabBody&&h(MusicWindow,{key:tab,page:tab,title:titles[tab],close,busy,footer:(s.error||live.error||playing||pending||working||tab==='tracks'||tab==='listen')&&div('mwcol',s.error&&div('mwerr',s.error),live.error&&div('mwerr',live.error),live.preparing&&sub(t('准备试听 · ','Preparing · '),live.preparing),working&&progress,(playing||pending||tab==='tracks'||tab==='listen')&&controls)},tabBody)
   const actions=row(...(p?['project','import','cover','band','add','tracks','versions','listen','export','finish']:['project','import','cover','band']).map(k=>React.cloneElement(actTab(k,k==='cover'?t('翻唱','Cover'):titles[k]),{key:k})))
   const projectNumber=(key,label,min,max)=>field(label,{key:p.id+key+p[key],type:'number',min,max,readOnly:fixedTiming&&key!=='bars',title:fixedTiming&&key!=='bars'?t('洛天依时间轴只读，请在 X Studio 修改或开启导音。','Luo timeline is read-only. Use X Studio or enable guide tones.'):label,defaultValue:p[key],onKeyDown:e=>{if(e.key==='Enter')e.target.blur()},onBlur:e=>{const n=Number(e.target.value);if(!Number.isInteger(n)||n<min||n>max){e.target.value=p[key];return}if(n!==p[key])edit(label,q=>{q[key]=n})}})
@@ -353,7 +356,7 @@ function MusicStudioView({sid,mode,back,send,openFull,openRight,home,sessionPick
     (live.error||s.error||conflict||partial||working||visibleJob?.error||trialJob||visibleJob?.delivery?.blockers?.length)&&div('mwstate',
       live.error&&div('mwerr',live.error),s.error&&div('mwerr',s.error),conflict,progress,partial),
     (job?.result?.revealWarning||job?.revealWarning)&&div('mwerr',job.result?.revealWarning||job.revealWarning,h('div',{style:{userSelect:'text'}},job.result?.path||job.path)))
-  const status=p&&div('mwstate',row(fileMode?outputInfo:sub(live.preparing?t('准备试听 · ','Preparing · ')+live.preparing:s.guideOnly?t('人声导音 · 首页设置可切换','Guide tones · change in Settings'):t('跟随编辑 · 乐器为合成预听','Live score · synthesized instruments')),
+  const status=p&&div('mwstate',row(fileMode?outputInfo:sub(live.preparing?t('准备试听 · ','Preparing · ')+live.preparing:s.guideOnly?t('乐器使用导出音源 · 人声为导音','Export instruments · vocal guide'):t('乐器使用导出音源 · 首次播放需准备分轨','Export instruments · preparing stems on first play')),
       !fileMode&&vocals.filter(v=>v.externalVocal||v.pendingSinger).map(v=>h('button',{key:v.id,type:'button',className:'mwbt',onClick:()=>{linkOptions(v);setTab('import')}},numbered(v)+' · '+bindingLabel(v))),
       fileMode&&sub(sources.join(' · ')),!fileMode&&preview&&sub(t('可选录音：','Available: '),describe(preview)),
       job?.status==='done'&&job.action==='transcribeBand'&&job.revision===p.revision&&job.result?.analysisId&&btn(musicBandCompletion(job.result,t),()=>setTab('band')),

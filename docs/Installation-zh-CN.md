@@ -1,6 +1,6 @@
-# VocoMusic 0.27.1 · Windows x64 安装与升级（r2）
+# VocoMusic 0.27.2 · Windows x64 安装指南
 
-r2 只更新发行资料，插件版本仍为 0.27.1。已有 0.27.1 可继续使用，已有 0.27.0 音源包无需重下。升级前请备份工作区中的 `VocoMusic` 目录和外部引用文件，不要覆盖旧版或手工调整过的采样。
+主插件为 `VocoMusic-0.27.2-win-x64.zip`。需要配套乐器采样时，另下载 `VocoMusic-Sounds-0.27.0.zip`。两个包独立安装。
 
 ## 先核对下载文件
 
@@ -9,7 +9,7 @@ r2 只更新发行资料，插件版本仍为 0.27.1。已有 0.27.1 可继续�
 在下载目录打开 PowerShell，运行下列命令，把每个文件的 Hash 与同版 `SHA256SUMS.txt` 逐一对照。没下载音源包就跳过第二条。
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\VocoMusic-0.27.1-r2-win-x64.zip | Format-List
+Get-FileHash -Algorithm SHA256 .\VocoMusic-0.27.2-win-x64.zip | Format-List
 Get-FileHash -Algorithm SHA256 .\VocoMusic-Sounds-0.27.0.zip | Format-List
 ```
 
@@ -21,9 +21,11 @@ Get-FileHash -Algorithm SHA256 .\VocoMusic-Sounds-0.27.0.zip | Format-List
 
 ## 首次使用
 
+- 在工作室中确认版本为 0.27.2。播放来源选「跟随编辑」，首次播放或更换音源时请等待分轨准备完成。乐器与导出使用同一渲染器；裸键和未落谱的新音仅提示音高。
+- 打开混音台，推子右侧的左右声道电平条显示 RMS，横线保持近期峰值，顶部红灯表示达到 0 dBFS。播放固定录音时不显示分轨电平。
 - 主包支持本地绮萱合成、人声与伴奏分离、单音频扒谱，无需另装 Python 或 PyTorch。六轨分离环境、X Studio 和商业乐器不随包提供。
 - Windows 双轨分离启动时要求至少 768 MiB 可用物理内存，低于 1450 MiB 自动单路运行。此门槛不保证一定成功。内存不足时请先释放内存，保留原工程重试。
-- 首次安装或升级时，DSH 可能需要联网解析依赖。计划离线使用时，先在目标电脑上完成安装、重启和发声测试。使用云端对话模型仍需联网。
+- 首次安装时，DSH 可能需要联网解析依赖。计划离线使用时，先在目标电脑上完成安装、重启和发声测试。使用云端对话模型仍需联网。
 
 ## 许可
 

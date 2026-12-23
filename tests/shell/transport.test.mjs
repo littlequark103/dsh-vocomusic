@@ -145,9 +145,9 @@ test('one live graph per channel: sidebar stop cuts held and point voices, late 
   }
   class Context {
     currentTime=0;state='suspended';osc=[]
-    constructor(){contexts.push(this)}
-    createGain=node;createStereoPanner=node;createPeriodicWave=node
-    createDynamicsCompressor(){return this.out=node()}
+    constructor(){contexts.push(this);this.destination=node()}
+    createGain(){const gain=node();gain.connect=n=>{if(n===this.destination)this.out=gain;return n};return gain}
+    createStereoPanner=node;createPeriodicWave=node
     createOscillator(){const voice=node();this.osc.push(voice);return voice}
     resume(){return resume.promise}
     async close(){this.state='closed'}

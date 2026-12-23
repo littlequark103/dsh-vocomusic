@@ -1,4 +1,4 @@
-# 从源码构建 VocoMusic 0.27.1
+# 从源码构建 VocoMusic 0.27.2
 
 这里保存的是插件代码和测试，不是完整安装包。Windows x64 使用者请在 [Releases](https://github.com/littlequark103/dsh-vocomusic/releases) 选择主包和音源包，不要把 GitHub 自动生成的 Source code 压缩包当作安装包。草稿只能由有权限的维护者查看。
 
@@ -11,7 +11,7 @@
 python scripts/build.py
 
 # 完整 Node 回归、SDK 与 Windows 音频引擎测试：需要同版原始主包
-$bundle = '..\VocoMusic-0.27.1-r2-win-x64.zip'
+$bundle = '..\VocoMusic-0.27.2-win-x64.zip'
 python scripts/build.py --bundle $bundle --full --engines
 
 # 构建可安装的主插件目录。目标必须尚不存在，避免覆盖旧工程或安装目录
@@ -41,6 +41,6 @@ python scripts/build.py --bundle $bundle --stage dist/dsh-vocomusic
 
 自有程序代码采用 [GNU GPL 第 3 版](LICENSE)（`GPL-3.0-only`）。作品中的工具致谢自愿，不是附加条款。第三方材料请查阅[采样、模型和引擎许可索引](THIRD_PARTY_NOTICES.md)。
 
-从打包修订 r2 起，`--stage` 在白名单校验后另附 `LICENSE` 和 `THIRD_PARTY_NOTICES.md`，并将索引中的源码路径改为安装目录内的路径。运行代码和插件版本仍为 0.27.1。
+`--stage` 在白名单校验后另附 `LICENSE` 和 `THIRD_PARTY_NOTICES.md`，并将索引中的源码路径改为安装目录内的路径。
 
 重新分发时请保留适用的版权、修改和许可声明。发布安装包前核对其随附的 GPL 全文、第三方原始条款及对应源码的提供方式；只复制本仓库的许可摘要不能替代这些义务。尤其要复核 ViperX 权重的原始授权依据。

@@ -2,7 +2,78 @@
 const musicMixTicks=[12,6,0,-6,-12,-24,-36,-48,-60]
 function musicMixPosition(db){return (db+60)/72*100+'%'}
 
-export function MusicMixerStrip({tk,numbered,update,details,t,onTrackMenu}){
+// dBFS, not an integrated LUFS measurement. Fast attack, slower release and
+// an independent peak hold so a brief drum hit is visible between fader edits.
+export function musicMeterSample(data,prior,now){
+  let sum=0,max=0
+  for(let i=0;i<data.length;i++){
+    const x=data[i];sum+=x*x;max=Math.max(max,Math.abs(x))
+  }
+  const rms=Math.max(-60,10*Math.log10(sum/data.length||0))
+  const peak=Math.max(-60,20*Math.log10(max))
+  const value=Math.max(rms,(prior?.value??-60)-32*(now-(prior?.time??now))/1000)
+  const held=prior?prior.peak-26*Math.max(0,now-Math.max(prior.until,prior.time))/1000:-60
+  return {time:now,value,peak:Math.max(peak,held),until:peak>=held?now+550:prior.until}
+}
+
+export function musicMeterTap(source){
+  const audio=source.context,split=audio.createChannelSplitter(2)
+  const sides=[0,1].map(i=>{
+    const analyser=audio.createAnalyser();analyser.fftSize=2048
+    const samples=new Float32Array(analyser.fftSize)
+    split.connect(analyser,i)
+    let prior
+    return now=>{analyser.getFloatTimeDomainData(samples);return prior=musicMeterSample(samples,prior,now)}
+  })
+  source.connect(split)
+  return {read:now=>sides.map(fn=>fn(now)),close(){
+    // Stopping playback may have already detached this bus.
+    try{source.disconnect(split)}catch{}split.disconnect()
+  }}
+}
+
+function MusicStereoMeter({id,source,label,t}){
+  const root=React.useRef(null)
+  const hint=label+' · '+t('左右声道 RMS / 峰值（dBFS）','L/R RMS / peak (dBFS)')
+  React.useLayoutEffect(()=>{
+    const box=root.current,lanes=Array.from(box.children)
+    let raf,tap,node,last=-Infinity,report=-Infinity
+    const reset=()=>{
+      tap?.close();tap=null;node=null;report=-Infinity
+      for(const lane of lanes){lane.removeAttribute('style');lane.setAttribute('aria-valuenow','-60');lane.setAttribute('aria-valuetext',t('无信号','No signal'))}
+      box.dataset.over='false';box.title=hint
+    }
+    function draw(now){
+      raf=requestAnimationFrame(draw)
+      if(now-last<30)return
+      last=now
+      const current=source(id)??null
+      if(node!==current){reset();if(current){node=current;tap=musicMeterTap(node)}}
+      if(!tap)return
+      const levels=tap.read(now),text=[]
+      for(const [i,{value,peak}] of levels.entries()){
+        const lane=lanes[i],css=lane.style
+        css.setProperty('--cut',(12-Math.min(12,value))/72*100+'%')
+        css.setProperty('--peak',peak<=-60?'-4px':`min(calc(100% - 2px), ${musicMixPosition(peak)})`)
+        css.setProperty('--mark',peak>=-3?'var(--red)':peak>=-12?'var(--amber)':'var(--green)')
+        if(now-report>=200){
+          const fmt=db=>db<=-60?'−∞':db.toFixed(1)
+          const reading=`${fmt(value)} / ${fmt(peak)} dBFS`
+          lane.setAttribute('aria-valuenow',Math.min(12,value).toFixed(1));lane.setAttribute('aria-valuetext',reading)
+          text.push((i?'R ':'L ')+reading)
+        }
+      }
+      box.dataset.over=String(levels.some(x=>x.peak>=0))
+      if(text.length){report=now;box.title=hint+'\n'+text.join('\n')}
+    }
+    reset();if(source)raf=requestAnimationFrame(draw)
+    return ()=>{if(raf!=null)cancelAnimationFrame(raf);reset()}
+  },[id,source,hint])
+  return h('div',{className:'mwMixMeters',ref:root,title:hint},...['L','R'].map(side=>h('div',{
+    key:side,className:'mwMixMeter',role:'meter','aria-label':hint+' · '+side,'aria-valuemin':-60,'aria-valuemax':12,'aria-valuenow':-60})))
+}
+
+export function MusicMixerStrip({tk,numbered,update,details,t,onTrackMenu,meterSource}){
   const master=tk.kind==='master'
   const label=what=>numbered+' · '+what
   const id=numbered.match(/^(\d+)\s*·\s*/)?.[1]
@@ -52,6 +123,7 @@ export function MusicMixerStrip({tk,numbered,update,details,t,onTrackMenu}){
     h('div',{className:'mwMixFader'},
       h('div',{className:'mwMixScale','aria-hidden':true},...musicMixTicks.map(db=>h('span',{key:db,'data-db':db,style:{bottom:musicMixPosition(db)}},db>0?'+'+db:String(db))),
         h('i',{className:'mwMixKnob',style:{bottom:musicMixPosition(tk.gain)}})),
+      h(MusicStereoMeter,{id:master?null:tk.id,source:meterSource,label:numbered,t}),
       h('input',{type:'range',min:-60,max:12,step:.1,value:tk.gain,'aria-orientation':'vertical','aria-label':label(title),'aria-valuetext':gain+' dB',
         title:label(gain+' dB · '+reset),onChange:e=>changeGain(+e.target.value),onKeyDown:faderKey,onDoubleClick:()=>changeGain(0)})),
     h('label',{className:'mwMixReadout'},h('input',{type:'number',key:tk.gain,min:-60,max:12,step:.1,defaultValue:gain,

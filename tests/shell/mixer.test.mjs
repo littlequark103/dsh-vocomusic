@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {runInNewContext} from 'node:vm'
+import {musicMeterSample,musicMeterTap} from './mixer.js'
 
 // Exercise the same closure that the client build creates, including real handlers.
 const src=['desk.js','mixer.js'].map(name=>readFileSync(new URL(name,import.meta.url),'utf8').replace(/^export function /gm,'function ')).join('\n')
@@ -31,7 +32,7 @@ test('shared mixer stays in one scrollable row; floating fader and dB marks use 
     assert.equal(find('data-db',gain).props.style.bottom,bottom)
     assert.equal(fader.value,gain);assert.equal(fader.min,-60);assert.equal(fader.max,12)
     assert.equal(fader['aria-valuetext'],gain.toFixed(1)+' dB')
-    assert(!nodes.some(n=>n.type==='meter'||n.props.role==='meter'))
+    assert.equal(nodes.find(n=>n.type?.name==='MusicStereoMeter').props.id,'v2')
   }
 })
 
@@ -48,9 +49,29 @@ test('gain and pan remain operable when score locked; keyboard, pointer, reset a
 
 test('master fader has gain only, with no synthetic track switches, pan or source control',()=>{
   const {fader,nodes,changes}=mount({kind:'master',gain:0,pan:0})
+  assert.equal(nodes.find(n=>n.type?.name==='MusicStereoMeter').props.id,null)
   assert(!nodes.some(x=>x.type==='button'||x.type==='details'))
   assert.equal(nodes.filter(x=>x.props.type==='range').length,1)
   fader.onChange({target:{value:'-3.1'}});assert.deepEqual(changes,[['gain',-3.1]])
+})
+test('meter: dBFS from samples, silence floor, fast attack, peak hold, decay and overload',()=>{
+  const quiet=new Float32Array(2048),hit=quiet.slice();hit[0]=1
+  const zero=musicMeterSample(quiet,null,0);assert.equal(zero.value,-60);assert.equal(zero.peak,-60)
+  const impulse=musicMeterSample(hit,zero,10);assert.equal(impulse.peak,0);assert.ok(Math.abs(impulse.value+33.1133)<.001)
+  const decay=musicMeterSample(quiet,impulse,410);assert.equal(decay.peak,0);assert.ok(decay.value<impulse.value)
+  const settled=musicMeterSample(quiet,decay,4000);assert.equal(settled.peak,-60);assert.equal(settled.value,-60)
+  const loud=musicMeterSample([1.5,-1.5],settled,4010);assert.ok(loud.peak>3&&loud.value>3)
+})
+test('meter: independent stereo taps leave the audio destination connected on cleanup',()=>{
+  const dest={},links=new Set([dest]),nodes=[]
+  const split={connect(n,i){nodes[i]=n},disconnect(){nodes.length=0}}
+  const source={connect(n){links.add(n)},disconnect(n){assert.equal(n,split);links.delete(n)},context:{
+    createChannelSplitter(n){assert.equal(n,2);return split},
+    createAnalyser(){return {getFloatTimeDomainData(a){assert.equal(a.length,2048);a.fill(this===nodes[0] ? .5 : -.125)}}}
+  }}
+  const tap=musicMeterTap(source);assert.equal(links.size,2)
+  const [left,right]=tap.read(0);assert.ok(Math.abs(left.value+6.0206)<.001);assert.ok(Math.abs(right.value+18.0618)<.001)
+  tap.close();assert.deepEqual([...links],[dest]);assert.equal(nodes.length,0)
 })
 test('numeric input commits on Enter; Escape, blank and out-of-range edits leave the score alone',()=>{
   const {changes,find}=mount(),input=find('type','number').props

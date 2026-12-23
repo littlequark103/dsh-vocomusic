@@ -20,7 +20,7 @@ import {auditSource} from './sound/audit.js'
 import {production,diagnosticSummary} from './production.js'
 import {assert,validate,create,resolveTrack,applyOps,manualCheck,rangeOf,summary,page,protectLuo,luoRebindHint,checkAddedSources,manageTrack,initializeFragmentGains} from './score.js'
 import {isLuoTrack} from './shell/track-policy.js'
-import {render,analyze,compare,selectTracks} from './render/index.js'
+import {render,analyze,compare,selectTracks,monitorGain} from './render/index.js'
 import {importScore,exportScore,research} from './formats/index.js'
 import {bindExternal,checkExternalPath,externalStatus} from './external.js'
 import {assets} from './assets.js'
@@ -70,34 +70,70 @@ function store(file,obj){const tmp=file+'.'+uid()+'.part';fs.writeFileSync(tmp,J
 function checkId(id){assert(typeof id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(id),'编号无效');return id}
 function within(root,file){const rel=relative(root,file);assert(!path.isAbsolute(rel)&&!/^\.\.(?:[\\/]|$)/.test(rel)&&!rel.includes(':'),'仅可使用当前本地工作区的文件');return file}
 export class Workspace {
-  // Dry previews never enter the export list. Only the current session can
+  // Post-FX, pre-fader previews never enter the export list. Only the current session can
   // retrieve a generated file, by opaque token, not by a client-supplied path.
   monitorFiles=new Map()
   async monitor(sid,a,guard,signal){
     const m=this.check(sid,a),p=this.load(m),t=resolveTrack(p,a.track)
-    assert(t.kind==='vocal'||t.kind==='audio','只可预听歌声或录音')
+    const pcm=a.pcm===true
+    assert(pcm||t.kind==='vocal'||t.kind==='audio','请刷新工作室后再试听')
     const run=async()=>{
       const verify=()=>{signal?.throwIfAborted();guard();this.check(sid,a)}
       verify()
       const catalog=await this.library.catalog();verify()
       const cache=this.folder(join(m.dir,'.cache')),dir=this.folder(join(cache,'monitor-'+checkId(sid)))
-      const token=uid(),name='listen-'+token,file=join(dir,name+'.wav')
+      const token=uid(),name='listen-'+token,file=join(dir,name+(pcm?'.f32':'.wav'))
       p.master=0;Object.assign(t,{gain:0,pan:0,automation:[]})
       try{
-        const result=await render(p,{dir,workspace:this.root,catalog,signal,cacheDir:dir,readCache:cache,tracks:[t.id],vocalMode:'a2',mixName:name,bitDepth:16,format:'wav'})
+        const result=await render(p,{dir,workspace:this.root,catalog,signal,cacheDir:pcm?cache:dir,readCache:pcm?undefined:cache,tracks:[t.id],vocalMode:a.guide===true?'guide':'a2',mixName:name,bitDepth:16,format:'wav',
+          monitorTrack:pcm?async(row,frames)=>{
+            // Cached instrument files are shared with export, never owned or deleted by the player.
+            if(row.id==='a2')await fs.promises.copyFile(row.file,file,fs.constants.COPYFILE_EXCL)
+            return {source:row.id==='a2'?file:row.file,engine:row.id,frames}
+          }:undefined})
         verify()
         const entries=this.monitorFiles.get(sid)||new Map()
         for(const [key,old] of entries)if(old.id!==p.id||old.track===t.id||!p.tracks.some(q=>q.id===old.track)){
           entries.delete(key);this.dropMonitor(old.file,sid)
         }
-        entries.set(token,{file,id:p.id,track:t.id,revision:p.revision});this.monitorFiles.set(sid,entries)
+        entries.set(token,{file:result.source||file,id:p.id,track:t.id,revision:p.revision,frames:result.frames});this.monitorFiles.set(sid,entries)
+        if(pcm)return {token,frames:result.frames,engine:result.engine}
         return {token,trimDb:result.trimDb,engine:result.tracks[0].engine}
       }catch(e){this.dropMonitor(file,sid);throw e}
     }
     const task=this.queue.then(run,run);this.queue=task.catch(()=>{});return task
   }
+  monitorSource(sid,id,token){
+    const info=this.monitorFiles.get(sid)?.get(token)
+    assert(info?.id===id&&info.frames&&this.state(sid).id===id,'监听工程已切换')
+    const file=this.local(info.file),stat=fs.lstatSync(file)
+    assert(stat.isFile()&&fs.realpathSync(file)===file&&stat.size===info.frames*8,'监听分轨已失效')
+    return info
+  }
+  async monitorLevel(sid,a,guard,signal){
+    const p=this.load(this.check(sid,a))
+    assert(Array.isArray(a.tokens)&&a.tokens.length>0&&a.tokens.length<=p.tracks.length,'监听轨道无效')
+    const seen=new Set(),rows=a.tokens.map(token=>{
+      const {file,track:id}=this.monitorSource(sid,p.id,token),track=p.tracks.find(t=>t.id===id)
+      assert(track&&!seen.has(id),'监听轨道已变化');seen.add(id);return {track,file}
+    })
+    const gain=await monitorGain(p,rows,signal)
+    signal?.throwIfAborted();guard();this.check(sid,a)
+    return {gain}
+  }
   monitorChunk(sid,a){
     const info=this.monitorFiles.get(sid)?.get(a.token)
+    if(info?.frames){
+      // The token identifies a specific immutable stem, not the mix revision:
+      // moving a fader must not tear down a stream already in flight.
+      const {file,frames}=this.monitorSource(sid,a.id,a.token)
+      const from=a.frame
+      assert(Number.isSafeInteger(from)&&from>=0&&from<frames,'监听位置无效')
+      const bytes=Buffer.alloc(Math.min(96000,frames-from)*8),fd=fs.openSync(file,'r')
+      try{assert(fs.readSync(fd,bytes,0,bytes.length,from*8)===bytes.length,'监听分轨读取不完整')}
+      finally{fs.closeSync(fd)}
+      return {chunk:bytes.toString('base64')}
+    }
     assert(info&&info.id===a.id&&info.revision===a.revision,'试听已过期');this.check(sid,a)
     return this.audioChunk(info.file,a.offset)
   }
@@ -175,7 +211,7 @@ export class Workspace {
     // Only delete a regular, verified, in-memory-owned monitor WAV. Never a user file/dir.
     try{
       const dir=dirname(file)
-      if(basename(dir)!=='monitor-'+checkId(sid)||basename(dirname(dir))!=='.cache'||!/^listen-[0-9a-f-]{36}\.wav$/.test(basename(file)))return
+      if(basename(dir)!=='monitor-'+checkId(sid)||basename(dirname(dir))!=='.cache'||!/^listen-[0-9a-f-]{36}\.(?:wav|f32)$/.test(basename(file)))return
       if(this.local(file)===file&&fs.realpathSync(file)===file&&fs.lstatSync(file).isFile())fs.unlinkSync(file)
     }catch{/* Replaced, in use or already absent. */}
   }
@@ -389,6 +425,7 @@ export class Workspace {
     if(ui&&action==='upload')return this.upload(sid,a)
     if(ui&&action==='chunk')return this.chunk(sid,a)
     if(ui&&action==='monitor')return this.monitor(sid,a,guard,signal)
+    if(ui&&action==='monitorLevel')return this.monitorLevel(sid,a,guard,signal)
     if(ui&&action==='monitorChunk')return this.monitorChunk(sid,a)
     if(ui&&action==='render'&&a.autoPreview===true)return this.autoRender(sid,a,guard)
     if(ui&&action==='cancel'&&a.jobId&&a.jobId===this.previewJobs.get(sid)?.view.jobId)return this.cancelPreview(sid)
@@ -417,7 +454,7 @@ export class Workspace {
     const s=this.state(sid)
     if(action==='start'){
       const m=s.id?read(this.meta(s.id)):null,cfg=this.settings()
-      return {version:'0.27.1',mode:'auto',formats:cfg.formats,current:m?{id:m.id,title:m.title,revision:m.revision}:null,defaults:cfg.defaults,presets:cfg.presets,sdkDir,workspace,tpq:480}
+      return {version:'0.27.2',mode:'auto',formats:cfg.formats,current:m?{id:m.id,title:m.title,revision:m.revision}:null,defaults:cfg.defaults,presets:cfg.presets,sdkDir,workspace,tpq:480}
     }
     if(action==='prepare'){
       const result=await prepare(this.library,a,signal)

@@ -1,6 +1,7 @@
 import {musicPlaybackTrack,musicSourcePolicy} from '../source-policy.js'
 
-// Oscillators and host-rendered singing share one Web Audio clock and mixer.
+// Follow-edit playback uses the export renderer. Oscillators are for pitch
+// reference (bare keys / notes not yet present in the saved score).
 function liveUpper(rows, key, x) {
   let lo=0,hi=rows.length
   while(lo<hi){const i=(lo+hi)>>>1;if(rows[i][key]<=x)lo=i+1;else hi=i}
@@ -58,7 +59,7 @@ function liveAudible(p,track,vocalMode){
     (track.solo || !p.tracks.some(t=>!t.mute&&t.solo))
 }
 function liveRecorded(track,mode){
-  return track.kind==='vocal'&&mode==='sing'&&track.notes.length||track.kind==='audio'&&['sing','tones'].includes(mode)&&track.clips?.length
+  return (mode==='sing'||mode==='tones')&&!!(track.notes?.length||track.clips?.length)
 }
 // Mirror the offline patch decisions, but never play an articulation switch
 // as a low guide tone. Transpose is still applied once by liveExpression.
@@ -120,19 +121,30 @@ export function liveVocalGain(param,clock,note,from,offset){
 }
 const liveHarmonics={keys:[1,.21,.15,0,0,.07],bass:[1,.28,.16],guitar:[1,.5,.28,0,.18],vocal:[1,.18,.1],pad:[1,.13]}
 
-function liveBus(audio,master){
-  const input=audio.createGain(),fader=audio.createGain(),pan=audio.createStereoPanner()
-  input.connect(fader).connect(pan).connect(master)
+export function liveBalance(pan=0){
+  return [Math.cos(Math.max(0,pan)*Math.PI/2),Math.cos(Math.max(0,-pan)*Math.PI/2)]
+}
+function liveBus(audio,master,stereo=false){
+  const input=audio.createGain(),fader=audio.createGain()
+  input.connect(fader)
+  // StereoPanner folds the opposite channel into the near one. The export
+  // mixer balances L/R independently; keep even hard-panned stems identical.
+  const output=stereo?audio.createChannelMerger(2):audio.createStereoPanner(),sides=[]
+  if(stereo){
+    const split=audio.createChannelSplitter(2);fader.connect(split)
+    for(let i=0;i<2;i++){
+      const side=audio.createGain();split.connect(side,i);side.connect(output,0,i);sides.push(side.gain)
+    }
+  }else fader.connect(output)
+  output.connect(master)
   let through=0,prior
   function apply(track,clock,from,to,offset){
     const now=audio.currentTime
     if(track!==prior){
-      const db=liveDb(track.gain??0)
-      if(!prior){fader.gain.value=db;pan.pan.value=track.pan??0}
-      else{
-        fader.gain.setTargetAtTime(db,now,.005)
-        pan.pan.setTargetAtTime(track.pan??0,now,.005)
-      }
+      const set=(param,value)=>{if(!prior)param.value=value;else param.setTargetAtTime(value,now,.005)}
+      set(fader.gain,liveDb(track.gain??0))
+      if(stereo)liveBalance(track.pan).forEach((v,i)=>set(sides[i],v))
+      else set(output.pan,track.pan??0)
       input.gain.cancelScheduledValues(now)
       input.gain.setValueAtTime(liveDb(liveValue(track.automation||[],from)),now)
       through=from;prior=track
@@ -147,7 +159,7 @@ function liveBus(audio,master){
     }
     through=to
   }
-  return {input,apply,disconnect:()=>pan.disconnect()}
+  return {input,output,apply,disconnect:()=>output.disconnect()}
 }
 
 function liveVoice(device,bus,clock,track,note,from,offset,audition=false){
@@ -271,29 +283,34 @@ export function liveRecordingKey(p,track,config){
   const {gain,pan,mute,solo,automation,locked,name,color,...sound}=track
   return JSON.stringify([p.id,p.bars,p.beats,p.bpm,p.tempo,config,sound])
 }
-async function liveDownload(channel,p,track,signal){
-  const ref={id:p.id,revision:p.revision,track:track.id}
-  const {token,trimDb}=await channel.rpc({...ref,action:'monitor'},signal)
-  let bytes,offset=0
-  do{
-    signal.throwIfAborted()
-    const {chunk,size}=await channel.rpc({...ref,action:'monitorChunk',token,offset},signal)
-    if(!bytes)bytes=new Uint8Array(size)
-    const raw=atob(chunk)
-    if(!raw.length||size!==bytes.length)throw Error('试听数据不完整')
-    for(let i=0;i<raw.length;i++)bytes[offset++]=raw.charCodeAt(i)
-  }while(offset<bytes.length)
+const liveBlock=96000 // two-second 48 kHz stereo PCM windows, independent of song length
+async function liveDownload(channel,p,track,signal,mode){
+  const {token,frames}=await channel.rpc({id:p.id,revision:p.revision,track:track.id,
+    action:'monitor',pcm:true,guide:track.kind==='vocal'&&mode==='tones'},signal)
+  if(!token||frames!==Math.round(liveClock(p).duration*48000))throw Error('请重启 DSH 加载新版监听，或重新检查工程时长')
+  return {token,frames,windows:new Map()}
+}
+async function liveWindow(channel,audio,id,record,frame,signal){
+  const from=Math.floor(frame/liveBlock)*liveBlock
+  if(record.windows.has(from))return record.windows.get(from)
+  const {chunk}=await channel.rpc({action:'monitorChunk',token:record.token,id,frame:from},signal)
   signal.throwIfAborted()
-  const decoder=new OfflineAudioContext(2,1,48000)
-  const buffer=await decoder.decodeAudioData(bytes.buffer)
-  return {buffer,level:liveDb(-trimDb)}
+  const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(chunk):Uint8Array.from(atob(chunk),c=>c.charCodeAt(0))
+  const n=Math.min(liveBlock,record.frames-from)
+  if(n<=0||bytes.byteLength!==n*8)throw Error('监听数据不完整')
+  const src=new Float32Array(bytes.buffer,bytes.byteOffset,n*2),buffer=audio.createBuffer(2,n,48000)
+  const l=buffer.getChannelData(0),r=buffer.getChannelData(1)
+  for(let i=0;i<n;i++){l[i]=src[2*i];r[i]=src[2*i+1]}
+  record.windows.set(from,buffer)
+  while(record.windows.size>4)record.windows.delete(record.windows.keys().next().value)
+  return buffer
 }
 
 export function liveTransport(channel,t,Context=globalThis.AudioContext||globalThis.webkitAudioContext,download=liveDownload){
   let project,clock,vocalMode,index,device,timer,idle,point,anchor,offset,lastPaint
   let voices=new Map()
-  let parts=[],pending,preload,load
-  const cache=new Map(),sources=new Map()
+  let parts=[],pending,preload,load,stream,streamPoint=false,levelTask,levelTimer,levelKey='',trim=1
+  const cache=new Map(),sources=new Set()
   const listeners=new Set(),buses=new Map()
   let state={enabled:false,playing:false,tick:0,error:''}
   function publish(patch){
@@ -305,7 +322,8 @@ export function liveTransport(channel,t,Context=globalThis.AudioContext||globalT
     return state.playing ? Math.max(anchor,clock.tickAt(device.audio.currentTime-offset)) : state.tick
   }
   function silence(){
-    clearInterval(timer)
+    clearInterval(timer);timer=null
+    stream?.abort();stream=null;streamPoint=false;levelTask?.abort();levelTask=null;clearTimeout(levelTimer)
     for(const node of sources.values())node.stop()
     sources.clear()
     for(const v of voices.values())v.stop()
@@ -340,13 +358,12 @@ export function liveTransport(channel,t,Context=globalThis.AudioContext||globalT
     clearTimeout(idle)
     if(!device){
       if(!Context)throw Error(t('此浏览器不支持 Web Audio，请渲染试听。','Web Audio unavailable. Render a preview instead.'))
-      const audio=new Context({latencyHint:'interactive'})
+      const audio=new Context({latencyHint:'interactive',sampleRate:48000})
       device={audio,waves:new Map()}
-      const master=audio.createGain(),limiter=audio.createDynamicsCompressor()
+      const master=audio.createGain(),output=audio.createGain()
       device.master=master;master.gain.value=liveDb(project.master??0)
-      limiter.threshold.value=-6;limiter.knee.value=6;limiter.ratio.value=16
-      limiter.attack.value=.002;limiter.release.value=.12
-      master.connect(limiter).connect(audio.destination);device.output=limiter
+      // Do not compress the live mix a second time. Use the export peak trim.
+      output.gain.value=trim;master.connect(output).connect(audio.destination);device.output=output
     }
     const {audio}=device
     if(audio.state!=='running')audio.resume().catch(e=>{if(device?.audio===audio)disable(String(e.message||e))})
@@ -362,13 +379,94 @@ export function liveTransport(channel,t,Context=globalThis.AudioContext||globalT
     bus.apply(track,clock,tick,until??tick,when-at)
     comp.gain.value=record.level;node.buffer=record.buffer;node.connect(comp).connect(bus.input)
     if(until!=null){node.start(when,at,Math.min(1.8,clock.seconds(until)-at));return ()=>node.stop()}
-    node.start(when,at);sources.set(track.id,node)
+    node.start(when,at);sources.add(node)
   }
-  const missing=()=>parts.filter(q=>cache.get(q.track.id)?.key!==q.key)
+  // A note click should not wait for unrelated stems (e.g. a pending singer).
+  const missing=()=>parts.filter(q=>(!pending?.note||q.track.id===pending.track)&&cache.get(q.track.id)?.key!==q.key)
+  const streaming=()=>parts.some(q=>cache.get(q.track.id)?.token)
+  function levelIdentity(){
+    return JSON.stringify([project.master,parts.map(({track:q})=>[cache.get(q.id)?.token,q.gain,q.pan,q.automation])])
+  }
+  async function level(signal){
+    const key=levelIdentity()
+    if(key===levelKey||!parts.length||!streaming())return
+    // Never cache an old disk mix under the key of an unsaved fader change.
+    if(channel.snapshot()?.dirty||channel.snapshot()?.saving)return
+    const revision=project.revision
+    const result=await channel.rpc({action:'monitorLevel',id:project.id,revision:project.revision,
+      tokens:parts.map(q=>cache.get(q.track.id).token)},signal)
+    signal.throwIfAborted()
+    if(!device||revision!==project.revision||key!==levelIdentity())return
+    if(!(result.gain>0&&result.gain<=1))throw Error('监听增益无效')
+    levelKey=key;trim=result.gain
+    const gain=device.output.gain
+    gain.cancelScheduledValues(device.audio.currentTime)
+    if(state.playing)gain.setTargetAtTime(trim,device.audio.currentTime,.005)
+    else gain.setValueAtTime(trim,device.audio.currentTime)
+  }
+  function relevel(){
+    clearTimeout(levelTimer);levelTask?.abort()
+    if(!streaming()||levelIdentity()===levelKey)return
+    // Faders respond now; the exact global peak is measured after autosave.
+    if(channel.snapshot()?.dirty||channel.snapshot()?.saving)return
+    const ctrl=levelTask=new AbortController()
+    levelTimer=setTimeout(()=>level(ctrl.signal).catch(e=>{if(!ctrl.signal.aborted)publish({error:String(e.message||e)})}),120)
+  }
+  function beginStream(intent){
+    silence();clearTimeout(idle)
+    const ctrl=stream=new AbortController(),{signal}=ctrl,{audio,master}=device
+    streamPoint=!!intent.note
+    const selected=intent.note?parts.filter(q=>q.track.id===intent.track):parts
+    const tick=intent.note?.start??intent.tick,first=Math.round(clock.seconds(tick)*48000)
+    const last=intent.note?Math.min(first+86400,Math.round(clock.seconds(tick+intent.note.duration)*48000)):Math.round(clock.duration*48000)
+    if(first>=last||!selected.length){pause(tick);return}
+    publish({waiting:true,playing:false,...(!intent.note&&{tick}),preparing:t('缓冲分轨','Buffering tracks')})
+    let frame=first,fetching=false,started=false,epoch
+    const windowAt=from=>Promise.all(selected.map(({track})=>liveWindow(channel,audio,project.id,cache.get(track.id),from,signal)))
+    async function feed(){
+      if(fetching||signal.aborted||frame>=last||started&&epoch+(frame-first)/48000-audio.currentTime>3)return
+      fetching=true
+      try{
+        const end=Math.min(last,(Math.floor(frame/liveBlock)+1)*liveBlock)
+        const [blocks]=await Promise.all([windowAt(frame),!started&&!intent.note?level(signal):null,
+          !started&&end<last&&end-frame<24000?windowAt(end):null])
+        signal.throwIfAborted()
+        if(!started){
+          epoch=audio.currentTime+.035;started=true
+          if(!intent.note){anchor=tick;offset=epoch-first/48000;lastPaint=audio.currentTime;index=liveIndex(project,vocalMode)}
+          publish({waiting:false,playing:!intent.note,preparing:''})
+          if(!intent.note&&levelKey!==levelIdentity())relevel()
+        }
+        const at=epoch+(frame-first)/48000
+        if(at<audio.currentTime&&!intent.note){
+          // Resume at the first unheard frame instead of skipping or desynchronising stems.
+          beginStream({tick:clock.tickAt(frame/48000)});return
+        }
+        for(const [i,part] of selected.entries()){
+          const track=parts.find(q=>q.track.id===part.track.id).track
+          if(!buses.has(track.id))buses.set(track.id,liveBus(audio,master,true))
+          const bus=buses.get(track.id),src=audio.createBufferSource()
+          bus.apply(track,clock,clock.tickAt(frame/48000),clock.tickAt(end/48000),epoch-first/48000)
+          src.buffer=blocks[i];src.connect(bus.input);sources.add(src)
+          src.onended=()=>sources.delete(src)
+          src.start(at,(frame%liveBlock)/48000,(end-frame)/48000)
+        }
+        frame=end
+        if(!timer||intent.note){
+          if(intent.note){if(frame===last)rest()}
+          else timer=setInterval(()=>attempt(()=>{pulse();if(state.playing)feed()}),24)
+        }
+      }catch(e){if(!signal.aborted){cache.clear();disable(String(e.message||e),tick)}}
+      finally{fetching=false}
+      if(!signal.aborted&&frame<last)feed()
+    }
+    feed()
+  }
   function ready(){
     publish({waiting:false,preparing:''})
     const intent=pending;pending=null
     if(!intent||!device)return
+    if(streaming())return beginStream(intent)
     if(intent.note){
       const part=parts.find(q=>q.track.id===intent.track&&q.key===intent.key)
       if(part)point=recordedSource(part,intent.note.start,intent.note.start+intent.note.duration)
@@ -386,20 +484,20 @@ export function liveTransport(channel,t,Context=globalThis.AudioContext||globalT
         // The committed project gets a new revision via React's layout effect.
         if(channel.snapshot()?.project?.revision!==project.revision){load=null;return}
       }
-      const frames=parts.length*clock.duration*48000
-      if(frames>48000*2100)throw Error(t('监听音频过长，请独奏部分轨道或切换导音。','Too much audio. Solo fewer tracks or switch to guide tones.'))
       for(const part of missing()){
         publish({preparing:part.track.name})
-        const data=await download(channel,project,part.track,signal)
+        const data=await download(channel,project,part.track,signal,vocalMode)
         signal.throwIfAborted();cache.set(part.track.id,{...data,key:part.key})
       }
       if(load===task){load=null;attempt(ready)}
     }catch(e){
       if(load!==task)return
-      load=null;pending=null;publish({waiting:false,preparing:'',error:String(e.message||e)});rest()
+      const track=state.preparing
+      load=null;pending=null;publish({waiting:false,preparing:'',error:(track?track+' · ':'')+String(e.message||e)+t('（检查音源后点播放重试）',' (Check the source and press Play to retry.)')});rest()
     }
   }
   function cue(intent){
+    if(pending?.note&&pending.track!==intent.track){load?.abort();load=null}
     pending=intent;clearTimeout(idle)
     if(!missing().length)return ready()
     publish({waiting:true,error:''});warm()
@@ -427,6 +525,7 @@ export function liveTransport(channel,t,Context=globalThis.AudioContext||globalT
     if(now-lastPaint>=.045){lastPaint=now;publish({tick:from})}
   }
   function start(tick){
+    if(streaming())return beginStream({tick})
     silence();clearTimeout(idle)
     index??=liveIndex(project,vocalMode)
     anchor=tick;lastPaint=device.audio.currentTime
@@ -437,35 +536,37 @@ export function liveTransport(channel,t,Context=globalThis.AudioContext||globalT
     pulse()
   }
   function pause(tick=cursor()){
-    pending=null;silence();publish({playing:false,tick,waiting:false});rest()
+    pending=null;silence();publish({playing:false,tick,waiting:false,preparing:''});rest()
   }
   function update(p,next,mode,full=true,revision=0){
     if(!full&&fullPanels)return
-    if(project?.id!==p?.id){disable('',0);cache.clear()}
+    if(project?.id!==p?.id){disable('',0);cache.clear();levelKey='';trim=1}
     const tick=Math.min(cursor(),next.end)
     const retime=state.playing&&(clock.end!==next.end||JSON.stringify(clock.map)!==JSON.stringify(next.map))
-    const nextParts=(p?.tracks||[]).filter(q=>liveRecorded(q,mode)&&liveAudible(p,q,mode)).map(track=>({track,key:liveRecordingKey(p,track,revision)}))
+    const nextParts=(p?.tracks||[]).filter(q=>liveRecorded(q,mode)&&liveAudible(p,q,mode)).map(track=>({track,key:liveRecordingKey(p,track,track.kind==='vocal'?[revision,mode]:revision)}))
     const changed=nextParts.length!==parts.length||nextParts.some((q,i)=>q.key!==parts[i].key)
     const changedRevision=project?.revision!==p?.revision
     parts=nextParts
     if(changed||changedRevision){
       clearTimeout(preload);load?.abort();load=null
-      for(const id of cache.keys())if(!parts.some(q=>q.track.id===id&&cache.get(id).key===q.key))cache.delete(id)
+      for(const id of cache.keys())if(!p?.tracks.some(q=>q.id===id)||parts.some(q=>q.track.id===id&&cache.get(id).key!==q.key))cache.delete(id)
       publish({preparing:'',error:''})
     }
     project=p;clock=next;vocalMode=mode;index=null
     if(!p){disable('',0);return}
     attempt(()=>{
       if(device)device.master.gain.setTargetAtTime(liveDb(p.master??0),device.audio.currentTime,.005)
-      if(changed){
-        const resume=state.playing||pending&&!pending.note
+      if(changed||changedRevision&&stream&&!streamPoint&&state.waiting){
+        const resume=state.playing||pending&&!pending.note||stream&&!streamPoint&&state.waiting
         silence();pending=resume?{tick}:null;publish({playing:false,tick,waiting:!!resume})
+        if(!hasLivePart(p,mode)){pause(tick);return}
         if(pending&&!missing().length)return ready()
       }
-      if((changed||changedRevision||!load)&&missing().length&&(pending||full)){
-        clearTimeout(preload);preload=setTimeout(warm,pending?140:450)
+      if(pending&&(changed||changedRevision||!load)&&missing().length){
+        clearTimeout(preload);preload=setTimeout(warm,140)
       }
       if(!state.playing){publish({tick});return}
+      relevel()
       if(retime){start(tick);return}
       index=liveIndex(p,mode);pulse()
     })
@@ -473,6 +574,9 @@ export function liveTransport(channel,t,Context=globalThis.AudioContext||globalT
   let panels=0,fullPanels=0
   const api={
     update,disable,snapshot:()=>state,
+    // Parallel taps only: never route the audible signal through an analyser.
+    // null identifies the final stereo bus after export peak compensation.
+    meterSource:id=>state.playing?(id===null?device?.output:buses.get(id)?.output):null,
     subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn)},
     mount(full){
       panels++;if(full)fullPanels++
@@ -485,7 +589,7 @@ export function liveTransport(channel,t,Context=globalThis.AudioContext||globalT
     toggle(){if(state.enabled)disable();else attempt(()=>{prepare();rest()})},
     play(){attempt(()=>{
       if(state.playing)return
-      if(!hasLivePart(project,vocalMode))throw Error(t('没有可监听的音符。请检查独奏、静音和人声开关；录音片段请用渲染试听。','No audible notes. Check solo, mute and vocals. Render to hear audio clips.'))
+      if(!hasLivePart(project,vocalMode))throw Error(t('没有可监听的音符或录音。请检查独奏、静音和人声开关。','No audible notes or clips. Check solo, mute and vocals.'))
       prepare();channel.set({transportMode:'live'});cue({tick:state.tick>=clock.end?0:state.tick})
     })},
     pause:()=>pause(),stop:()=>disable('',0),
@@ -495,13 +599,15 @@ export function liveTransport(channel,t,Context=globalThis.AudioContext||globalT
     })},
     auditionNote(track,note){attempt(()=>{
       if(!state.enabled||!track||!note||!liveAudible(project,track,vocalMode))return
-      const slice=!!note.id&&liveRecorded(track,vocalMode)
-      if(state.playing&&slice||pending&&!pending.note)return
+      const slice=!!note.id&&liveRecorded(track,vocalMode)&&parts.some(q=>q.track.id===track.id&&q.track.notes.some(n=>n.id===note.id))
+      if(state.playing&&slice||pending&&!pending.note||stream&&!streamPoint&&state.waiting)return
+      if(stream&&!state.playing)silence()
       point?.();point=null
       if(!slice){
         // Includes clicks on the keyboard and notes just added to the draft.
+        if(pending?.note){load?.abort();load=null;clearTimeout(preload)}
         track=liveGuideTrack({...track,notes:[note]});note=track.notes[0]
-        pending=null;publish({waiting:false})
+        pending=null;publish({waiting:false,preparing:''})
         if(!note){rest();return}
       }
       prepare()
@@ -527,7 +633,7 @@ export function useLivePreview(sid,p,s,c,opt){
   const state=React.useSyncExternalStore(engine.subscribe,engine.snapshot,engine.snapshot)
   React.useLayoutEffect(()=>engine.mount(full),[engine,full])
   React.useLayoutEffect(()=>engine.update(enabled?p:null,clock,opt?.vocalMode,full,s?.configRevision),[engine,enabled,p,clock,opt?.vocalMode,full,s?.configRevision])
-  const {play,pause,stop,seek,auditionNote,toggle}=engine
-  return {...state,play,pause,stop,seek,auditionNote,toggle,tickAt:clock.tickAt,
+  const {play,pause,stop,seek,auditionNote,toggle,meterSource}=engine
+  return {...state,play,pause,stop,seek,auditionNote,toggle,meterSource,tickAt:clock.tickAt,
     position:clock.seconds(state.tick),duration:clock.duration}
 }

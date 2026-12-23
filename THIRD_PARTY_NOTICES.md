@@ -1,6 +1,6 @@
 # VocoMusic · 第三方许可与署名
 
-适用清单：**VocoMusic 0.27.1 Windows x64 主包**、**VocoMusic Sounds 0.27.0 音源包**。[发行文件校验值](docs/SHA256SUMS.txt)
+适用清单：**VocoMusic 0.27.2 Windows x64 主包**、**VocoMusic Sounds 0.27.0 音源包**。[发行文件校验值](docs/SHA256SUMS.txt)
 
 [GPL-3.0-only](LICENSE) 适用于 VocoMusic 自有程序代码，不把独立的第三方软件、声库、模型或录音改授为 GPL。本页依据随包声明整理，用来查找原作者、使用条件和许可原文，不替代原文，也不是整包商用或再分发授权证明。
 

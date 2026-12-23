@@ -25,11 +25,13 @@ function fixture(t,download){
 function pending(){let resolve;const promise=new Promise(r=>resolve=r);return {resolve,promise}}
 const audio={level:1,buffer:{duration:4}}
 const next=()=>new Promise(resolve=>setImmediate(resolve))
-test('default singing vs guide persists separately from export',t=>{
+test('singing and guide use distinct host stems without duplicate oscillators',async t=>{
   assert.equal(defaults().guideOnly,false);assert.equal(settingsRecord({guideOnly:true}).guideOnly,true)
-  const {p,engine,nodes,update}=fixture(t,()=>assert.fail())
-  assert.equal(liveIndex(p,'sing')(0,480).length,0);assert.equal(liveIndex(p,'tones')(0,480).length,1)
-  update(p,'tones');engine.play();assert.equal(nodes.length,1);assert.equal(nodes[0].buffer,undefined)
+  const modes=[]
+  const {p,engine,nodes,update}=fixture(t,async(c,p,track,signal,mode)=>{modes.push(mode);return audio})
+  assert.equal(liveIndex(p,'sing')(0,480).length,0);assert.equal(liveIndex(p,'tones')(0,480).length,0)
+  update(p,'tones');engine.play();await next();assert.equal(nodes.length,1);assert.equal(nodes[0].buffer,audio.buffer)
+  engine.stop();update(p,'sing');engine.play();await next();assert.deepEqual(modes,['tones','sing'])
 })
 test('play waits for current vocals, seeks in samples, mixer edits retain voice, later stop wins',async t=>{
   const load=pending();let calls=0
