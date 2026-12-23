@@ -1,0 +1,268 @@
+{
+  "resources": [
+    {
+      "id": "qixuan-2.7.0",
+      "author": "绮萱 DiffSinger 制作组",
+      "capabilities": [
+        "sing"
+      ],
+      "path": "voices/qixuan-2.7.0",
+      "license": "voices/qixuan-2.7.0/Terms_of_Use.zh-CN.pdf",
+      "source": "https://github.com/yqzhishen/qixuan-diffsinger/releases/tag/v2.7.0"
+    },
+    {
+      "id": "pc-nsf-hifigan-2025.02",
+      "author": "OpenVPI",
+      "capabilities": [
+        "vocode"
+      ],
+      "path": "voices/vocoder",
+      "license": "licenses/CC-BY-NC-SA-4.0.txt",
+      "source": "https://openvpi.github.io/vocoders/"
+    },
+    {
+      "id": "viperx-bs-roformer-1297",
+      "author": "ViperX",
+      "capabilities": [
+        "separate-vocals",
+        "separate-instrumental"
+      ],
+      "path": "separation/model_bs_roformer_ep_317_sdr_12.9755.ckpt",
+      "license": "licenses/ViperX-MIT.txt",
+      "basis": "MIT per distributor confirmation; original grant not independently archived",
+      "source": "https://github.com/TRvlvr/model_repo/releases/tag/all_public_uvr_models"
+    },
+    {
+      "id": "basic-pitch-0.4.0",
+      "author": "Spotify AB",
+      "capabilities": [
+        "polyphonic-transcription"
+      ],
+      "path": "band/nmp.onnx",
+      "license": "band/LICENSE",
+      "source": "https://github.com/spotify/basic-pitch/tree/v0.4.0"
+    }
+  ],
+  "files": [
+    {
+      "path": "voices/qixuan-2.7.0/0101_qixuan_muon1_acoustic.languages.json",
+      "sha256": "3266061fc2eec2796dca72ca49e9a88c66b932c57ab8ba19cbf17cd366c2f00c",
+      "size": 39
+    },
+    {
+      "path": "voices/qixuan-2.7.0/0101_qixuan_muon1_acoustic.phonemes.json",
+      "sha256": "a2de0d2027f0f7eaf6566b0df02b1b1264c010b03fd3ac1ab09e9a0ed88b80e4",
+      "size": 2339
+    },
+    {
+      "path": "voices/qixuan-2.7.0/0101_qixuan_muon1_acoustic.qixuan.onnx",
+      "sha256": "86c21d6b3a2e60e653af3cd6aa117d68523ea3eefe471a790e85b662bdc9220b",
+      "size": 279965524
+    },
+    {
+      "path": "voices/qixuan-2.7.0/Terms_of_Use.zh-CN.pdf",
+      "sha256": "092973bd06414c97593e642bf14e2fbf03d0308f7b2d8ad43d59f7ba03a1f313",
+      "size": 325563
+    },
+    {
+      "path": "voices/qixuan-2.7.0/character.txt",
+      "sha256": "3ccf857d209e1a3c3260cb45fe18aabba916bbc8131a92f6f1f9aba591027dc3",
+      "size": 147
+    },
+    {
+      "path": "voices/qixuan-2.7.0/character.yaml",
+      "sha256": "bb55546c256665c768ac9ab25caa7b4ae10c94c49edf7bcdab43d77589208b4e",
+      "size": 175
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dsconfig.yaml",
+      "sha256": "94dba50da20964c04224dc351dba16feceeada18a755981f90c3bac315951127",
+      "size": 708
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dsdur/0102_qixuan_newdict_dur.languages.json",
+      "sha256": "3266061fc2eec2796dca72ca49e9a88c66b932c57ab8ba19cbf17cd366c2f00c",
+      "size": 39
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dsdur/0102_qixuan_newdict_dur.phonemes.json",
+      "sha256": "0fd294a2d994ddd4b02dae705ba6b2f03501f44a51645b2827a6f91f21c44902",
+      "size": 2306
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dsdur/0102_qixuan_newdict_dur.qixuan.dur.onnx",
+      "sha256": "4666ffc57d9405da18c4cb504a9c3470a6baceeefa896836e9b6f6a998ff5478",
+      "size": 14341523
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dsdur/0102_qixuan_newdict_dur.qixuan.linguistic.onnx",
+      "sha256": "c58f4af2eab551eab6448bbdd9fe0300543c197000c856ab831e6dadf81aa953",
+      "size": 25409976
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dsdur/dsconfig.yaml",
+      "sha256": "29621ac6e7c3f00786ae1c60a4f37e247a5f057760ad8d652e9ef6f93cee49dc",
+      "size": 485
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dsdur/dsdict-en.yaml",
+      "sha256": "e30e38a7795dadc8ec81153a237feba65b2204c9d5294119b4f21219bcaf2850",
+      "size": 27603157
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dsdur/dsdict-ja.yaml",
+      "sha256": "e9fcd8eaa2525cd86cb650a2958e361396c23c6540b015028ec1ca657a1a2d5a",
+      "size": 14034528
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dsdur/dsdict-zh.yaml",
+      "sha256": "416de8864293396775fbaa3f009b96485a32afceb5f93e3248107272bf2586b8",
+      "size": 14056685
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dsdur/dsdict.yaml",
+      "sha256": "e30e38a7795dadc8ec81153a237feba65b2204c9d5294119b4f21219bcaf2850",
+      "size": 27603157
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dspitch/0102_qixuan_muon1_pitch.languages.json",
+      "sha256": "3266061fc2eec2796dca72ca49e9a88c66b932c57ab8ba19cbf17cd366c2f00c",
+      "size": 39
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dspitch/0102_qixuan_muon1_pitch.phonemes.json",
+      "sha256": "fc4843be18367a6406e3357c9987c70617310f7a1b6ad25a5e3c7ddbdf4bc39b",
+      "size": 2300
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dspitch/0102_qixuan_muon1_pitch.qixuan.linguistic.onnx",
+      "sha256": "4d16079f1cbff83df7f03327e0fd1b4654f00ec9debf5c605969f7eda00a02df",
+      "size": 25397794
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dspitch/0102_qixuan_muon1_pitch.qixuan.pitch.onnx",
+      "sha256": "b4e33ff60f43e1959c9e9e5c0e2a2e8cc394b73b39f4fdb5590a98fdd67dcfc3",
+      "size": 59525074
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dspitch/dsconfig.yaml",
+      "sha256": "62c3fe37c0729ca7a91bf04ae0fd5f78bdddf3f085e197881fb3c94bba9a27c6",
+      "size": 374
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dspitch/dsdict.yaml",
+      "sha256": "f6bcb5e02cc596b5fb277218e7fd695d6d3a2de1fc1b844535d156945d2e55c1",
+      "size": 4958
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dsvariance/0102_qixuan_muon1_multivar.languages.json",
+      "sha256": "3266061fc2eec2796dca72ca49e9a88c66b932c57ab8ba19cbf17cd366c2f00c",
+      "size": 39
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dsvariance/0102_qixuan_muon1_multivar.phonemes.json",
+      "sha256": "946f7188705017660319a377e8c3c65a8d4db5aea2669b502d615aa289d57d28",
+      "size": 2339
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dsvariance/0102_qixuan_muon1_multivar.qixuan.linguistic.onnx",
+      "sha256": "d6e28df87dbcede6cea1fd4ce45a6e54e030cd7e0c0795e99500408ee0935686",
+      "size": 25443762
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dsvariance/0102_qixuan_muon1_multivar.qixuan.variance.onnx",
+      "sha256": "535a36e3b443bdc0b2531620024f1bb9fc9a26b5ec2f1bd310da340259b74c0f",
+      "size": 23504232
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dsvariance/dsconfig.yaml",
+      "sha256": "6bd91504b3aed842e710a8873fead47c16ba41a1ee3744a1d4f5a3a725f30973",
+      "size": 452
+    },
+    {
+      "path": "voices/qixuan-2.7.0/dsvariance/dsdict.yaml",
+      "sha256": "f6bcb5e02cc596b5fb277218e7fd695d6d3a2de1fc1b844535d156945d2e55c1",
+      "size": 4958
+    },
+    {
+      "path": "voices/qixuan-2.7.0/qixuan.png",
+      "sha256": "7f15b00cc1f89fed0c98f44659ec8ec8052213de5999cd1b86b0730cf5232a99",
+      "size": 2347581
+    },
+    {
+      "path": "voices/qixuan-2.7.0/qixuan1000x1000.png",
+      "sha256": "5009cedd98ac9f7b74c9aba8b4f319650be584cff634409db42b52322ebaf37d",
+      "size": 1116555
+    },
+    {
+      "path": "voices/qixuan-2.7.0/qixuan256x256.png",
+      "sha256": "64199fb3b511eeae73b31c511c70b0c7fd2367d92ac91f9641c221e1f184606d",
+      "size": 120844
+    },
+    {
+      "path": "voices/vocoder/NOTICE.txt",
+      "sha256": "fcfca845812eb462e82f4c19985fce2abc772af979226b9297287c97e9a97f65",
+      "size": 4103
+    },
+    {
+      "path": "voices/vocoder/NOTICE.zh-CN.txt",
+      "sha256": "8983f1ac07a0b240b9d4c970c8081007b0f932e5e223d88f8f8aef0e6570ed81",
+      "size": 4031
+    },
+    {
+      "path": "voices/vocoder/STATEMENTS.txt",
+      "sha256": "fe208abd522fd9e77ee16063ca2b3d6466fe3a35db70578f615d28543dd62d85",
+      "size": 1762
+    },
+    {
+      "path": "voices/vocoder/oudep.yaml",
+      "sha256": "19fbb04590e4608c422488afa8fe639c76792ab8ece010d81491a247e96164fb",
+      "size": 201
+    },
+    {
+      "path": "voices/vocoder/pc_nsf_hifigan_44.1k_hop512_128bin_2025.02.onnx",
+      "sha256": "b297c0c790dbcfe6b2123d87cc20bf8718969f91ffa3170a198c8fb53686155d",
+      "size": 56616643
+    },
+    {
+      "path": "voices/vocoder/vocoder.yaml",
+      "sha256": "860070499fe420bf2da9657ad7164eaedf31e7d7432f4ea0fc4eb1cea5ee5e08",
+      "size": 306
+    },
+    {
+      "path": "separation/model_bs_roformer_ep_317_sdr_12.9755.ckpt",
+      "sha256": "5b84f37e8d444c8cb30c79d77f613a41c05868ff9c9ac6c7049c00aefae115aa",
+      "size": 639331213
+    },
+    {
+      "path": "band/nmp.onnx",
+      "sha256": "2c3c1d144bfa61ad236e92e169c13535c880469a12a047d4e73451f2c059a0ec",
+      "size": 230444
+    },
+    {
+      "path": "band/LICENSE",
+      "sha256": "929c910bae2152fa87199a5d0660e09263419b7eee6d4b301d05ee2aaf211c37",
+      "size": 11384
+    },
+    {
+      "path": "band/NOTICE",
+      "sha256": "b810e55c0e3b520fabb45fc2ccc74880187bf84e309971968541cc812dcde905",
+      "size": 1034
+    },
+    {
+      "path": "licenses/CC-BY-NC-SA-4.0.txt",
+      "sha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd",
+      "size": 20850
+    },
+    {
+      "path": "licenses/ViperX-MIT.txt",
+      "sha256": "4a82a2ab96948416dcfd92a8f2935dc4ee272dc871833e1b8aa7eabf2c97054d",
+      "size": 1570
+    },
+    {
+      "path": "README.md",
+      "sha256": "8a7f6f301648bec88e95b7680a54b41b64146241d10d1fa9603f3c241965907a",
+      "size": 1909
+    }
+  ]
+}

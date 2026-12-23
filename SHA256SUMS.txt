@@ -1,0 +1,2 @@
+e13dabe222fdb0827304ccf60641fbcc3ed3d83ae56c5efa32b0c2642c924359  VocoMusic-0.27.1-win-x64.zip
+d764382e639391dfa068cee6f85b4be61fa92174cbe5a13f4e3e649c2db9d045  VocoMusic-Sounds-0.27.0.zip

@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "bin/fluidsynth.exe",
+      "size": 229376,
+      "sha256": "557b9e98d860a6df6a927e58f6cc274d6451a046da780a1011810d9d00db133d"
+    },
+    {
+      "path": "bin/libfluidsynth-3.dll",
+      "size": 895488,
+      "sha256": "d2819955444d4b44217be9c431f2b7e38fd4062ef71341de8725eed4e31c4957"
+    },
+    {
+      "path": "bin/sndfile.dll",
+      "size": 609792,
+      "sha256": "5d032e36db12e64953ba99a92f41bf970c6b7f8ded4c1e3c8902d4e23c665ee7"
+    },
+    {
+      "path": "corresponding-source.zip",
+      "size": 3267138,
+      "sha256": "8df1dec85f6232e2641ca650d96639a190835d5dae72c46eacd702c0f3a6820b"
+    },
+    {
+      "path": "licenses/Apache-2.0.txt",
+      "size": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "licenses/FluidSynth-authors.txt",
+      "size": 5749,
+      "sha256": "87fb43b0172262d21a4d39eb1598f8337491d2559ab7039b7aa7c1311e8ddb4e"
+    },
+    {
+      "path": "licenses/FluidSynth-LGPL-2.1.txt",
+      "size": 26419,
+      "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+    },
+    {
+      "path": "licenses/GPL-2.0.txt",
+      "size": 17337,
+      "sha256": "aaf135472f81c5b4a0dca9367e5bb5e9750032b5bebe5442b36e4c0a47430df3"
+    },
+    {
+      "path": "licenses/GPL-3.0.txt",
+      "size": 34674,
+      "sha256": "fb981668c18a279e285fc4d83fba1e836cc84dd4daa73c9697d3cfd2d8aca6e0"
+    },
+    {
+      "path": "licenses/GSM610.txt",
+      "size": 690,
+      "sha256": "1bbe7119b1bcd1489e0f36cb95b8902f7f0ceec9a2f3a67394bc9f4709a4e0a7"
+    },
+    {
+      "path": "licenses/LGPL-3.0.txt",
+      "size": 7652,
+      "sha256": "e3a994d82e644b03a792a930f574002658412f62407f5fee083f2555c5f23118"
+    },
+    {
+      "path": "licenses/libsndfile-authors.txt",
+      "size": 11603,
+      "sha256": "373fb9abaa154db5da8ab692853da32ced8977b817a713913953c63e50eb4499"
+    },
+    {
+      "path": "licenses/libsndfile-LGPL-2.1.txt",
+      "size": 26518,
+      "sha256": "ad01ea5cd2755f6048383c8d54c88459cd6fcb17757c5c8892f8c5ea060f6140"
+    },
+    {
+      "path": "licenses/ogg.c.txt",
+      "size": 2612,
+      "sha256": "f66da6d628238aef4536e7621784f815a89a2cb7147aa74078f770d28194b0a1"
+    },
+    {
+      "path": "licenses/ogg_opus.c.txt",
+      "size": 2578,
+      "sha256": "8f01becce78bc845f00a6c4e20d7ec778686a6519f2dec95c1f10f9bb436a945"
+    },
+    {
+      "path": "licenses/ogg_vorbis.c.txt",
+      "size": 2664,
+      "sha256": "a3fc7b69711ba0185934f23cb36ae2ad029e5dd501371dc13b422936d82d3368"
+    },
+    {
+      "path": "licenses/Signalsmith-basics.txt",
+      "size": 1085,
+      "sha256": "b81eab3abab58e20eb74c74e70b8f3cbf7160ae3b3f1951b8f5e6692b52d10b5"
+    },
+    {
+      "path": "licenses/Signalsmith-dsp.txt",
+      "size": 1093,
+      "sha256": "8b7cb3437bcbe89c4bd5c51da3c1a67f71fa7e9026a89670e9e499189225aff8"
+    },
+    {
+      "path": "licenses/Signalsmith-hilbert.txt",
+      "size": 689,
+      "sha256": "8e9a5671402052c3612f50f5dca9674def8a2ba81cf1f936ad384b9ba36b768e"
+    },
+    {
+      "path": "licenses/Signalsmith-linear.txt",
+      "size": 1074,
+      "sha256": "072b5e9eb5b22880bdf6256324654cf3ce53dba828edb911921121e1be09d9c3"
+    },
+    {
+      "path": "NOTICES.txt",
+      "size": 6529,
+      "sha256": "d1dd1fc8d7c6001a411681fb95bc6f261867f1149cff3d0cc574965615ce59a3"
+    }
+  ]
+}

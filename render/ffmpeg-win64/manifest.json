@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "NOTICE.txt",
+      "size": 3039,
+      "sha256": "28d9a5484e1dfa78b796fb52519c12172b47d4ce23309f0f9f1c3612959c7b3c"
+    },
+    {
+      "path": "build-audio.sh",
+      "size": 1787,
+      "sha256": "14c77f2d9d08c9f349d07091d756a4bfcf104adaa4c73802acab53b40d5d25ad"
+    },
+    {
+      "path": "ffmpeg.exe",
+      "size": 3397632,
+      "sha256": "12ea39fdbf83cd7c97bea15fa387d4cbeefdab51d6230aca1ae37e3c10f125b3"
+    },
+    {
+      "path": "ffmpeg-8.1.4.tar.xz",
+      "size": 11782376,
+      "sha256": "8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac"
+    },
+    {
+      "path": "ffmpeg-8.1.4.tar.xz.asc",
+      "size": 520,
+      "sha256": "d794de75a9c52410b1c4bcebcd71ce1605e1745abcd210c3ffeb346f4ddce819"
+    },
+    {
+      "path": "lame_3.100.orig.tar.gz",
+      "size": 1524133,
+      "sha256": "ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e"
+    },
+    {
+      "path": "LGPL-2.1.txt",
+      "size": 26517,
+      "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+    },
+    {
+      "path": "FFmpeg-LICENSE.txt",
+      "size": 4346,
+      "sha256": "2e1d16c72fd74e12063776371da757322f8b77589386532f4fd8634bde7de1af"
+    },
+    {
+      "path": "LAME-NOTICE.txt",
+      "size": 487,
+      "sha256": "7a40cbd8818c57e5285e83c772a459a996d1662c824a879836b97b473c07cae4"
+    },
+    {
+      "path": "LAME-COPYING.txt",
+      "size": 25284,
+      "sha256": "bfe4a52dc4645385f356a8e83cc54216a293e3b6f1cb4f79f5fc0277abf937fd"
+    },
+    {
+      "path": "LAME-README.txt",
+      "size": 1715,
+      "sha256": "687ad59451fddafba33340222a5c5820a99b62249d69b25a3667b396bd623d10"
+    }
+  ]
+}

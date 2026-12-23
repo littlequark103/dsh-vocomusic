@@ -1,0 +1,12 @@
+numpy==2.3.5
+scipy==1.18.1
+soundfile==0.14.0
+onnxruntime==1.32.0
+PyYAML==6.0.5
+pypinyin==0.55.0
+cffi==2.1.1
+flatbuffers==26.12.11
+packaging==26.4
+protobuf==7.37.1
+pycparser==3.12
+typing_extensions==4.16.0

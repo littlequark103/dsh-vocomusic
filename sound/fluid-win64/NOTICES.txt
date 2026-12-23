@@ -1,0 +1,87 @@
+VocoMusic | Windows x64 | FluidSynth 2.6.1 / libsndfile 1.2.2
+
+本目录是独立的 SF2 离线渲染进程及其动态库。插件通过命令行传递 MIDI、SF2
+和输出路径，不把音源打入引擎。请随本目录保留 licenses/ 及 corresponding-source.zip。
+本组件不含 SDL3，也不提供 SF3 播放承诺；支持插件需要的 SF2 → 浮点 WAV 路径。
+本目录所列库允许按各自许可证替换、重建、调试。可在独立目录使用兼容 DLL；
+插件的发行指纹用于识别经核验版本，不是限制用户修改的许可证。详见文末说明。
+
+Component licenses, provenance and corresponding source
+--------------------------------------------------------
+FluidSynth, Copyright (C) 2000-2026 Peter Hanappe and others. GNU LGPL 2.1 or later.
+Authors and terms: licenses/FluidSynth-authors.txt, licenses/FluidSynth-LGPL-2.1.txt.
+SoundFont(R) is a registered trademark of Creative Technology Ltd.
+bin/fluidsynth.exe and bin/libfluidsynth-3.dll are byte-identical to the x64 cpp11 release:
+https://github.com/FluidSynth/fluidsynth/releases/download/v2.6.1/fluidsynth-v2.6.1-win10-x64-cpp11.zip
+Original ZIP SHA-256: fab7a2e4b85675b66970f97a39bbc239729c5e0f237198b5922a6a73cbc8677c
+Source: https://github.com/FluidSynth/fluidsynth/tree/v2.6.1
+Upstream GitHub tag ZIP SHA-256: 0965a1132bf2dd20135687bee8b2034c110664b4b561fbacc9d515a92cad6031
+The source archive provided here includes build scripts and headers, excluding the
+non-runtime sf2/ test banks, test MIDI data and manual test repository. No attached
+music or user sound library is needed to build the runtime. The separate upstream
+SDL3 DLL is not imported (-Denable-sdl3=0). Upstream's sndfile.dll is NOT included.
+
+FluidSynth build dependencies (matching git submodule commits and CMake tags):
+GCEM, Copyright (C) 2016-2024 Keith O'Hara, Apache 2.0, licenses/Apache-2.0.txt.
+https://github.com/kthohr/gcem/tree/012ae73c6d0a2cb09ffe86475f5c6fba3926e200
+Signalsmith Basics, MIT, licenses/Signalsmith-basics.txt
+https://github.com/Signalsmith-Audio/basics/tree/012d2be17b0eb6839628f8c73687c4ccccc1bb01
+Signalsmith Linear, MIT, licenses/Signalsmith-linear.txt
+https://github.com/Signalsmith-Audio/linear/tree/0.3.1
+Signalsmith DSP, MIT, licenses/Signalsmith-dsp.txt
+https://github.com/Signalsmith-Audio/dsp/tree/v1.7.1
+Signalsmith Hilbert IIR, 0BSD, licenses/Signalsmith-hilbert.txt
+https://github.com/Signalsmith-Audio/hilbert-iir/tree/1.0.0
+
+libsndfile, Erik de Castro Lopo and contributors, GNU LGPL 2.1 or later.
+See licenses/libsndfile-authors.txt, licenses/libsndfile-LGPL-2.1.txt. Also provided:
+licenses/LGPL-3.0.txt, licenses/GPL-3.0.txt and licenses/GPL-2.0.txt.
+bin/sndfile.dll is locally built from the unmodified sources of version 1.2.2:
+https://github.com/libsndfile/libsndfile/tree/1.2.2
+Upstream GitHub tag ZIP SHA-256: 14899cc522be3442df041ba74d6477bd91619a9be508e5097176e054d0b7ed5c
+The external FLAC, Ogg/Vorbis, Opus and MPEG stacks are disabled. Built-in components
+include ALAC (Copyright (c) 2011 Apple Inc., Apache 2.0), GSM610 (licenses/GSM610.txt),
+and G72x (Sun Microsystems, unrestricted use, AS IS, see src/G72x/g721.c).
+For bundled source notices on Ogg support see licenses/ogg*.txt. Further notices
+are retained in the individual source files. The source bundle includes optional
+test tools under their own terms; they are not compiled in the runtime here.
+These components come WITHOUT ANY WARRANTY, including the implied warranties of
+merchantability and fitness for a particular purpose. Refer to the enclosed licenses.
+
+Build and replacement
+---------------------
+Extract corresponding-source.zip to a local, preferably ASCII-only path.
+For libsndfile, use MinGW-w64 x86_64-win32-seh GCC 8.1, CMake 3.31.10, Ninja 1.13
+and Python 3 on PATH. From the extracted root in a Windows command prompt:
+
+cmake -S libsndfile-1.2.2 -B snd-out -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DENABLE_EXTERNAL_LIBS=OFF -DENABLE_MPEG=OFF -DBUILD_PROGRAMS=OFF -DBUILD_EXAMPLES=OFF -DBUILD_TESTING=OFF -DENABLE_CPACK=OFF "-DCMAKE_SHARED_LINKER_FLAGS=-static-libgcc -s -Wl,--no-insert-timestamp"
+cmake --build snd-out --target sndfile --parallel 5
+
+Copy snd-out/libsndfile.dll as bin/sndfile.dll for the FluidSynth Win64 import name.
+For FluidSynth follow fluidsynth-2.6.1/.github/workflows/windows.yml (x64, MSVC
+v143, Release, /MT, OSAL cpp11). The build needs a libsndfile development prefix
+with headers, import library and SndFile CMake metadata, as in the upstream recipe:
+https://github.com/libsndfile/libsndfile/releases/download/1.2.2/libsndfile-1.2.2-win64.zip
+The included tree already contains GCEM and Signalsmith Basics. To use all included
+headers offline, replace ROOT below with the absolute extracted directory (forward
+slashes). Configure from that directory with CMake 3.24+ and VS 2022 tools:
+
+cmake -S fluidsynth-2.6.1 -B fluid-out -A x64 -T v143 -DCMAKE_PREFIX_PATH=ROOT/libsndfile-1.2.2-win64 -Denable-readline=0 -Denable-floats=1 -Denable-jack=0 -Denable-sdl3=0 -Dosal=cpp11 -DCMAKE_BUILD_TYPE=Release -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded -DNO_GUI=1 -DFETCHCONTENT_SOURCE_DIR_SIGNALSMITH-LINEAR=ROOT/linear-0.3.1 -DFETCHCONTENT_SOURCE_DIR_SIGNALSMITH-DSP=ROOT/dsp-1.7.1 -DFETCHCONTENT_SOURCE_DIR_SIGNALSMITH-HILBERT=ROOT/hilbert-iir-1.0.0
+cmake --build fluid-out --config Release --parallel 3
+
+The upstream check/demo targets require separate test data, not the renderer build.
+For a standalone replacement, copy the program and compatible library files to a
+new user-controlled folder and put your rebuilt DLLs there under the matching names.
+No installation or signature is needed to run the renderer independently. Example:
+
+fluidsynth.exe -n -i -R 0 -C 0 -r 48000 -O float -T wav -F output.wav instrument.sf2 part.mid
+
+For your own modified plugin build, verify your binaries, update the corresponding
+SHA-256 entries in sound/sf2.js and update the size and SHA-256 fields in this
+directory's manifest.json. Set the sound/fluid-win64 digest in bundles.js to the
+SHA-256 of the revised manifest bytes. Restart the host and recheck rendering.
+The checks are integrity checks only; neither modification for your own use nor
+reverse engineering for debugging such modifications is prohibited by this bundle.
+Keep these notices and supply the matching source and build instructions for any
+redistributed builds in accordance with their licenses. No assertion of byte-for-byte
+reproducibility for a third-party build environment or formal legal review is made.

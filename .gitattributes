@@ -1,0 +1,2 @@
+# The runtime verifies byte-level hashes of scripts and manifests, including on Windows.
+* -text

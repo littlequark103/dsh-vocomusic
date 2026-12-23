@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-vocomusic
+      name: 'dsh-vocomusic'
+      config: {}

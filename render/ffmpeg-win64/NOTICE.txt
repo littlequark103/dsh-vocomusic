@@ -1,0 +1,44 @@
+VocoMusic audio utility for Windows x86-64 / VocoMusic 随附音频命令行程序
+
+This distribution includes an independently executable, audio-focused FFmpeg
+8.1.4 build (Copyright 2000-2026 the FFmpeg developers), licensed under GNU
+LGPL 2.1 or later. Project: https://ffmpeg.org/ . The Windows executable invokes
+no network protocols in this build. VocoMusic starts it as a separate process.
+It is not a full video toolchain, and does not contain ffprobe or ffplay.
+
+MP3 encoding uses LAME 3.100 (Copyright the LAME authors). See LAME-README.txt,
+LAME-NOTICE.txt, https://lame.sourceforge.io/ and http://www.mp3dev.org/ .
+Only the LAME encoding library is included, NOT the mpglib decoder or CLI.
+The MP3 encoder library is under GNU Library GPL 2 or later. License texts are
+in LGPL-2.1.txt and LAME-COPYING.txt. All other upstream notices and copyright
+attributions are preserved in the complete corresponding source archives below.
+No warranty. The rights to modify, rebuild, replace and debug this executable,
+including reverse engineering for debugging modifications, are not restricted.
+
+Sources (supplied verbatim with the binary, not merely links):
+  https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz
+  SHA256 8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac
+  https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz.asc
+  Verified FFmpeg release signature against the key fingerprint published at
+  https://ffmpeg.org/download.html : FCF986EA15E6E293A5644F10B4322F04D67658D8
+  https://deb.debian.org/debian/pool/main/l/lame/lame_3.100.orig.tar.gz
+  SHA256 ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e
+  Digest confirmed from the Debian source package lame_3.100-6.dsc.
+
+Rebuilding: copy both archives and build-audio.sh to a fresh path without
+spaces. Run bash build-audio.sh in a 64-bit MSYS-compatible shell with GNU Make
+and MinGW-w64 on PATH. In this build: Git for Windows bash; GNU Make 4.4.1;
+MinGW-w64 x86_64-win32-seh GCC 8.1.0. The script contains the actual configure
+arguments. It builds LAME as a static encoder library and links FFmpeg's own
+CLI, libav* and LAME into a standalone executable. Replace either source as
+desired and rebuild or relink locally. No proprietary object files are needed.
+The result is ffmpeg-8.1.4/ffmpeg.exe. Run this executable directly or put the
+independent build on your external FFmpeg path. Redistributors should retain
+these notices and both complete corresponding sources with the executable,
+update sources and build instructions for any modified version, and credit
+FFmpeg and LAME in download instructions. See https://ffmpeg.org/legal.html .
+
+随附的是仅用于音频的独立 FFmpeg 命令行程序，不是完整视频套件。此版本
+按 LGPL 2.1 或更新版提供，MP3 编码使用 LAME。两个原始源码包、构建脚本、
+版权及许可与程序一同提供。可修改、重新构建、替换和调试。重新分发时应保留
+对应源码与声明；如修改版本，请按实际构建更新说明和代码。无担保。
